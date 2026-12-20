@@ -1,0 +1,186 @@
+/* =====================================================================
+   DESIGN TOKENS (MODO CLARO E ESCURO)
+   ===================================================================== */
+:root {
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-hover: #e2e8f0;
+  --text-main: #0f172a;
+  --text-body: #334155;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --brand-50: #eef2ff;
+  --brand-100: #e0e7ff;
+  --brand-500: #6366f1;
+  --brand-600: #4f46e5;
+  --brand-700: #4338ca;
+  --accent: #0891b2;
+  --accent-bg: rgba(8, 145, 178, 0.1);
+  --accent-border: rgba(8, 145, 178, 0.35);
+
+  --emerald-bg: #ecfdf5;
+  --emerald-border: #6ee7b7;
+  --emerald-text: #047857;
+  --emerald-solid: #10b981;
+
+  --rose-bg: #fff1f2;
+  --rose-border: #fda4af;
+  --rose-text: #be123c;
+  --rose-solid: #e11d48;
+
+  --amber-bg: #fffbeb;
+  --amber-border: #fcd34d;
+  --amber-text: #b45309;
+  --amber-solid: #f59e0b;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+
+  --grid-bg: #ffffff;
+  --grid-line: rgba(99, 102, 241, 0.13);
+  --sim-axis: #334155;
+  --sim-grid: rgba(148, 163, 184, 0.25);
+  --sim-curve: #4f46e5;
+  --sim-root: #10b981;
+  --sim-vertex: #e11d48;
+  --sim-intercept: #f59e0b;
+
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+}
+
+html.dark {
+  --bg-page: #020617;
+  --bg-surface: #0f172a;
+  --bg-subtle: #1e293b;
+  --bg-hover: #334155;
+  --text-main: #f8fafc;
+  --text-body: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+  --border-strong: #334155;
+
+  --brand-50: rgba(79, 70, 229, 0.18);
+  --brand-100: rgba(79, 70, 229, 0.3);
+  --brand-500: #818cf8;
+  --brand-600: #6366f1;
+  --brand-700: #4f46e5;
+  --accent: #22d3ee;
+  --accent-bg: rgba(34, 211, 238, 0.12);
+  --accent-border: rgba(34, 211, 238, 0.38);
+
+  --emerald-bg: rgba(16, 185, 129, 0.14);
+  --emerald-border: rgba(16, 185, 129, 0.45);
+  --emerald-text: #6ee7b7;
+  --emerald-solid: #10b981;
+
+  --rose-bg: rgba(225, 29, 72, 0.15);
+  --rose-border: rgba(244, 63, 94, 0.45);
+  --rose-text: #fda4af;
+  --rose-solid: #f43f5e;
+
+  --amber-bg: rgba(245, 158, 11, 0.14);
+  --amber-border: rgba(245, 158, 11, 0.42);
+  --amber-text: #fcd34d;
+  --amber-solid: #f59e0b;
+
+  --grid-bg: #0b1120;
+  --grid-line: rgba(148, 163, 184, 0.14);
+  --sim-axis: #94a3b8;
+  --sim-grid: rgba(148, 163, 184, 0.16);
+  --sim-curve: #818cf8;
+  --sim-root: #34d399;
+  --sim-vertex: #fb7185;
+  --sim-intercept: #fbbf24;
+}
+
+/* Reset e Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--text-main);
+  margin: 0;
+  line-height: 1.28;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+select,
+input {
+  font-family: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+/* KaTeX refinement for Light & Dark readability */
+.katex {
+  font-size: 1.04em;
+  color: inherit;
+}
+
+.katex-display {
+  margin: 0.65em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 2px;
+}
+
+.math-display-wrap {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  margin: 0.35rem 0;
+}
+
+.math-fallback {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.92em;
+  background: var(--bg-subtle);
+  padding: 1px 5px;
+  border-radius: 5px;
+}

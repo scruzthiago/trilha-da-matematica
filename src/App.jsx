@@ -1,0 +1,220 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Menu, Moon, Sun } from 'lucide-react';
+import { getHeaderMeta, getLessonById, TOTAL_QUESTIONS } from './data';
+import { useProgress } from './hooks/useProgress';
+import Sidebar from './components/Sidebar';
+import DashboardMap from './components/DashboardMap';
+import LessonView from './components/LessonView';
+import SimuladoView from './components/SimuladoView';
+import ConfirmModal from './components/ConfirmModal';
+import Toast from './components/Toast';
+
+export default function App() {
+  const {
+    state,
+    sketches,
+    metrics,
+    navigateTo,
+    toggleTheme,
+    togglePenOnlyMode,
+    toggleReadTopic,
+    toggleBridgeStep,
+    answerQuestion,
+    retryQuestion,
+    setSimuladoFilter,
+    resetSimulado,
+    saveSketch,
+    resetAll,
+  } = useProgress();
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
+  const [modal, setModal] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  const showToast = useCallback((msg) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToastMsg('');
+    }, 2200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const handleNavigate = useCallback(
+    (viewId) => {
+      navigateTo(viewId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [navigateTo]
+  );
+
+  const handleToggleReadTopic = useCallback(
+    (topicId) => {
+      const wasRead = state.readTopics.includes(topicId);
+      toggleReadTopic(topicId);
+      showToast(wasRead ? 'Tópico desmarcado' : 'Tópico concluído!');
+    },
+    [state.readTopics, toggleReadTopic, showToast]
+  );
+
+  const handleToggleBridgeStep = useCallback(
+    (stepId) => {
+      toggleBridgeStep(stepId);
+      showToast('Checklist salvo');
+    },
+    [toggleBridgeStep, showToast]
+  );
+
+  const requestResetSimulado = useCallback(() => {
+    setModal({
+      title: 'Refazer Simulado Geral?',
+      message: `Isso limpará todas as suas respostas das ${TOTAL_QUESTIONS} questões para praticar novamente do zero.`,
+      confirmLabel: 'Limpar respostas',
+      onConfirm: () => {
+        resetSimulado();
+        showToast('Respostas limpas');
+        setModal(null);
+      },
+    });
+  }, [resetSimulado, showToast]);
+
+  const requestResetAll = useCallback(() => {
+    setModal({
+      title: 'Resetar todo o progresso?',
+      message: 'Isso apagará tópicos lidos, checklist do Bloco 2, rascunhos salvos e respostas.',
+      confirmLabel: 'Resetar tudo',
+      onConfirm: () => {
+        resetAll();
+        showToast('Progresso resetado');
+        setModal(null);
+      },
+    });
+  }, [resetAll, showToast]);
+
+  const headerMeta = getHeaderMeta(state.currentView);
+  const currentLesson =
+    state.currentView !== 'inicio' && state.currentView !== 'simulado'
+      ? getLessonById(state.currentView)
+      : null;
+
+  return (
+    <div className="app-shell">
+      <Sidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        currentView={state.currentView}
+        readTopics={state.readTopics}
+        onNavigate={handleNavigate}
+        globalPercent={metrics.globalPercent}
+        readCount={metrics.readCount}
+        totalLessons={metrics.totalLessons}
+        theme={state.theme}
+        onToggleTheme={toggleTheme}
+      />
+
+      <div className="main-area">
+        <header className="topbar">
+          <div className="topbar-inner">
+            <div className="topbar-left">
+              <button
+                type="button"
+                className="icon-btn menu-btn"
+                onClick={() => setSidebarOpen(true)}
+                aria-label="Abrir menu"
+              >
+                <Menu size={20} />
+              </button>
+              <div style={{ minWidth: 0 }}>
+                <span className="topbar-breadcrumb">{headerMeta.breadcrumb}</span>
+                <h1 className="topbar-title">{headerMeta.title}</h1>
+              </div>
+            </div>
+
+            <div className="topbar-right">
+              <div className="progress-pill">
+                <span>Progresso:</span>
+                <strong>{metrics.globalPercent}%</strong>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={toggleTheme}
+                title="Alternar tema Claro/Escuro"
+                aria-label="Alternar tema"
+              >
+                {state.theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            </div>
+          </div>
+
+          <div className="progress-track square">
+            <div
+              className="progress-fill"
+              style={{ width: `${metrics.globalPercent}%` }}
+            />
+          </div>
+        </header>
+
+        <main className="content-wrap">
+          {state.currentView === 'simulado' ? (
+            <SimuladoView
+              filter={state.simuladoFilter}
+              onFilterChange={setSimuladoFilter}
+              answers={state.answers}
+              onAnswer={answerQuestion}
+              onRetry={retryQuestion}
+              onRequestResetAllAnswers={requestResetSimulado}
+              sketches={sketches}
+              onSaveSketch={saveSketch}
+              penOnlyMode={state.penOnlyMode}
+              onTogglePenOnly={togglePenOnlyMode}
+              theme={state.theme}
+              onNotify={showToast}
+            />
+          ) : currentLesson ? (
+            <LessonView
+              lesson={currentLesson}
+              isRead={state.readTopics.includes(currentLesson.id)}
+              onToggleRead={handleToggleReadTopic}
+              bridgeDone={state.bridgeDone}
+              onToggleBridgeStep={handleToggleBridgeStep}
+              answers={state.answers}
+              onAnswer={answerQuestion}
+              onRetry={retryQuestion}
+              sketches={sketches}
+              onSaveSketch={saveSketch}
+              penOnlyMode={state.penOnlyMode}
+              onTogglePenOnly={togglePenOnlyMode}
+              theme={state.theme}
+              onNavigate={handleNavigate}
+              onNotify={showToast}
+            />
+          ) : (
+            <DashboardMap
+              metrics={metrics}
+              onNavigate={handleNavigate}
+              onRequestResetAll={requestResetAll}
+            />
+          )}
+        </main>
+      </div>
+
+      <ConfirmModal
+        open={Boolean(modal)}
+        title={modal?.title}
+        message={modal?.message}
+        confirmLabel={modal?.confirmLabel}
+        onConfirm={() => modal?.onConfirm?.()}
+        onCancel={() => setModal(null)}
+      />
+
+      <Toast message={toastMsg} />
+    </div>
+  );
+}
