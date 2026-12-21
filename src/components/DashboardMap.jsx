@@ -7,34 +7,37 @@ const COLOR_TEXT_MAP = {
   amber: 'var(--amber-text)',
   brand: 'var(--brand-600)',
   accent: 'var(--accent)',
+  rose: 'var(--rose-text)',
+  violet: 'var(--violet-text)',
 };
 
 /**
  * DashboardMap: overview screen with hero call-to-action, KPI summary,
- * and individual progress bars for each of the 4 learning blocks.
+ * and individual progress bars for each of the 6 learning blocks.
  */
 export default function DashboardMap({ metrics, onNavigate, onRequestResetAll }) {
-  const bloco4Stats = metrics.blocks.find((b) => b.id === 'bloco4');
+  const completedBlocks = metrics.blocks.filter((b) => b.percent === 100).length;
 
   return (
     <div className="stack">
       <div className="hero">
         <span className="hero-badge">
-          Guia Vivo de Estudo • {metrics.totalLessons} Aulas • {metrics.totalQuestions} Questões • KaTeX
+          Guia Vivo de Estudo • {metrics.blocks.length} Blocos • {metrics.totalLessons} Aulas •{' '}
+          {metrics.totalQuestions} Questões • KaTeX
         </span>
-        <h2>Caderno de Matemática e Física — Fundamentos Interativos</h2>
+        <h2>Caderno de Matemática e Física — Do Alicerce ao Cálculo</h2>
         <p>
-          Todos os 4 blocos completos em ordem lógica — da aritmética básica até Geometria,
-          Trigonometria, Vetores, Cinemática e Leis de Newton — com fórmulas em tipografia real,
-          simulador interativo e área de rascunho otimizada para caneta de tablet.
+          Trilha completa construída passo a passo, sem decoreba e sem pular degraus: da aritmética
+          básica e proporções até funções, trigonometria no ciclo, Física com intuição de Cálculo e
+          Probabilidade — com simuladores interativos e rascunho para caneta de tablet.
         </p>
         <div className="hero-actions">
           <button
             type="button"
             className="btn btn-white"
-            onClick={() => onNavigate('b4_1')}
+            onClick={() => onNavigate('t1')}
           >
-            <span>Explorar Bloco 4</span>
+            <span>Começar do Alicerce (Aula 1)</span>
             <ArrowRight size={16} />
           </button>
           <button
@@ -70,21 +73,22 @@ export default function DashboardMap({ metrics, onNavigate, onRequestResetAll })
           </div>
         </div>
         <div className="card">
-          <div className="kpi-label">Bloco 4 (Física)</div>
+          <div className="kpi-label">Blocos Dominados</div>
           <div className="kpi-value" style={{ color: 'var(--accent)' }}>
-            {bloco4Stats ? bloco4Stats.readCount : 0}
-            <span className="kpi-sub">/ {bloco4Stats ? bloco4Stats.totalLessons : 5}</span>
+            {completedBlocks}
+            <span className="kpi-sub">/ {metrics.blocks.length}</span>
           </div>
         </div>
       </div>
 
       <div className="stack-sm">
         <h3 style={{ fontSize: '19px', fontWeight: 800 }}>
-          Mapa de Diagnóstico: Jornada Completa (4 Blocos)
+          Mapa de Diagnóstico: Edifício Completo ({metrics.blocks.length} Blocos)
         </h3>
         <p style={{ fontSize: '14.5px' }}>
-          Clique em qualquer bloco abaixo para começar ou continuar seus estudos. Cada aula possui
-          teoria sem decoreba, exemplos resolvidos e 2 questões com rascunho para caneta.
+          A Matemática e a Física funcionam como um prédio: cada bloco apoia o próximo. Clique em
+          qualquer bloco para estudar suas aulas (com Gancho Real, Teste de Intuição e 2 questões
+          com dica e rascunho de caneta).
         </p>
 
         <div className="grid-2" style={{ marginTop: '6px' }}>

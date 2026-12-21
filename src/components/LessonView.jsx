@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BrainCircuit, Check, ChevronDown, Compass } from
 import MathText from './MathText';
 import QuizCard from './QuizCard';
 import QuadraticSim from './simulators/QuadraticSim';
+import UnitCircleSim from './simulators/UnitCircleSim';
 import { getLessonNeighbors, getQuestionsByTopic, TOTAL_QUESTIONS } from '../data';
 
 function IntuitionCheckCard({ section }) {
@@ -64,6 +65,48 @@ function getTitleColorClass(color) {
   if (color === 'rose') return 'text-rose';
   if (color === 'accent') return 'text-accent';
   return '';
+}
+
+function VelocityAreaSvg() {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0 4px' }}>
+      <svg
+        width="320"
+        height="170"
+        viewBox="0 0 320 170"
+        aria-label="Gráfico Velocidade versus Tempo fatiado em retângulos"
+        style={{ maxWidth: '100%', height: 'auto' }}
+      >
+        {/* Eixos */}
+        <line x1="42" y1="138" x2="295" y2="138" stroke="var(--sim-axis)" strokeWidth="2" />
+        <line x1="42" y1="18" x2="42" y2="138" stroke="var(--sim-axis)" strokeWidth="2" />
+        {/* Fatias de retângulos (Ideia de Newton) */}
+        <rect x="52" y="106" width="34" height="32" fill="rgba(99,102,241,0.18)" stroke="var(--sim-curve)" strokeWidth="1.4" />
+        <rect x="86" y="85" width="34" height="53" fill="rgba(99,102,241,0.22)" stroke="var(--sim-curve)" strokeWidth="1.4" />
+        <rect x="120" y="62" width="34" height="76" fill="rgba(99,102,241,0.26)" stroke="var(--sim-curve)" strokeWidth="1.4" />
+        <rect x="154" y="45" width="34" height="93" fill="rgba(99,102,241,0.3)" stroke="var(--sim-curve)" strokeWidth="1.4" />
+        <rect x="188" y="38" width="34" height="100" fill="rgba(99,102,241,0.34)" stroke="var(--sim-curve)" strokeWidth="1.4" />
+        <rect x="222" y="48" width="34" height="90" fill="rgba(99,102,241,0.28)" stroke="var(--sim-curve)" strokeWidth="1.4" />
+        {/* Curva da velocidade */}
+        <path
+          d="M 52 112 Q 135 45 198 37 T 272 58"
+          fill="none"
+          stroke="var(--sim-vertex)"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <text x="14" y="28" fill="var(--text-main)" fontSize="11.5" fontWeight="800">
+          v (m/s)
+        </text>
+        <text x="275" y="154" fill="var(--text-main)" fontSize="11.5" fontWeight="800">
+          t (s)
+        </text>
+        <text x="90" y="156" fill="var(--accent)" fontSize="11.5" fontWeight="800">
+          Soma das áreas = Distância total!
+        </text>
+      </svg>
+    </div>
+  );
 }
 
 function getBorderColorClass(color) {
@@ -322,6 +365,7 @@ function SectionRenderer({ section, bridgeDone, onToggleBridgeStep }) {
           )}
 
           {section.visual === 'pythagorasSvg' && <PythagorasSvg />}
+          {section.visual === 'velocityAreaSvg' && <VelocityAreaSvg />}
         </div>
       );
 
@@ -560,8 +604,33 @@ function SectionRenderer({ section, bridgeDone, onToggleBridgeStep }) {
     case 'intuitionCheck':
       return <IntuitionCheckCard section={section} />;
 
+    case 'expandableSteps':
+      return (
+        <details className="exp-card">
+          <summary>
+            <span>
+              <MathText text={section.title} />
+            </span>
+            <span className="q-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <span>{section.tag || 'Ver passo a passo'}</span>
+              <ChevronDown size={14} />
+            </span>
+          </summary>
+          <div className="exp-body">
+            {section.steps.map((st, idx) => (
+              <div key={idx} className="card-subtle">
+                <MathText text={st} />
+              </div>
+            ))}
+          </div>
+        </details>
+      );
+
     case 'quadraticSim':
       return <QuadraticSim title={section.title} subtitle={section.subtitle} />;
+
+    case 'unitCircleSim':
+      return <UnitCircleSim title={section.title} subtitle={section.subtitle} />;
 
     default:
       return null;
@@ -597,7 +666,13 @@ export default function LessonView({
       ? { color: 'var(--amber-text)' }
       : lesson.kickerColor === 'accent'
         ? { color: 'var(--accent)' }
-        : undefined;
+        : lesson.kickerColor === 'rose'
+          ? { color: 'var(--rose-text)' }
+          : lesson.kickerColor === 'violet'
+            ? { color: 'var(--violet-text)' }
+            : lesson.kickerColor === 'emerald'
+              ? { color: 'var(--emerald-text)' }
+              : undefined;
 
   return (
     <article className="stack">

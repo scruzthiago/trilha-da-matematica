@@ -2,8 +2,10 @@ import { bloco1 } from './bloco1';
 import { bloco2, BRIDGE_STEPS } from './bloco2';
 import { bloco3, BHASKARA_EXAMPLES } from './bloco3';
 import { bloco4 } from './bloco4';
+import { bloco5 } from './bloco5';
+import { bloco6 } from './bloco6';
 
-export const BLOCKS = [bloco1, bloco2, bloco3, bloco4];
+export const BLOCKS = [bloco1, bloco2, bloco3, bloco4, bloco5, bloco6];
 
 export const ALL_LESSONS = BLOCKS.flatMap((block) =>
   block.lessons.map((lesson) => ({

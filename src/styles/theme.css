@@ -36,6 +36,11 @@
   --amber-text: #b45309;
   --amber-solid: #f59e0b;
 
+  --violet-bg: #f5f3ff;
+  --violet-border: #c4b5fd;
+  --violet-text: #6d28d9;
+  --violet-solid: #8b5cf6;
+
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
@@ -88,6 +93,11 @@ html.dark {
   --amber-border: rgba(245, 158, 11, 0.42);
   --amber-text: #fcd34d;
   --amber-solid: #f59e0b;
+
+  --violet-bg: rgba(139, 92, 246, 0.15);
+  --violet-border: rgba(167, 139, 250, 0.42);
+  --violet-text: #ddd6fe;
+  --violet-solid: #a78bfa;
 
   --grid-bg: #0b1120;
   --grid-line: rgba(148, 163, 184, 0.14);
