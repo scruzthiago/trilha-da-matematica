@@ -4,6 +4,7 @@ import MathText from './MathText';
 import QuizCard from './QuizCard';
 import QuadraticSim from './simulators/QuadraticSim';
 import UnitCircleSim from './simulators/UnitCircleSim';
+import DerivativeSim from './simulators/DerivativeSim';
 import { getLessonNeighbors, getQuestionsByTopic, TOTAL_QUESTIONS } from '../data';
 
 function IntuitionCheckCard({ section }) {
@@ -632,6 +633,9 @@ function SectionRenderer({ section, bridgeDone, onToggleBridgeStep }) {
     case 'unitCircleSim':
       return <UnitCircleSim title={section.title} subtitle={section.subtitle} />;
 
+    case 'derivativeSim':
+      return <DerivativeSim title={section.title} subtitle={section.subtitle} />;
+
     default:
       return null;
   }
@@ -672,7 +676,11 @@ export default function LessonView({
             ? { color: 'var(--violet-text)' }
             : lesson.kickerColor === 'emerald'
               ? { color: 'var(--emerald-text)' }
-              : undefined;
+              : lesson.kickerColor === 'teal'
+                ? { color: 'var(--teal-text)' }
+                : lesson.kickerColor === 'sky'
+                  ? { color: 'var(--sky-text)' }
+                  : undefined;
 
   return (
     <article className="stack">

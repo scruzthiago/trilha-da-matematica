@@ -9,6 +9,8 @@ const COLOR_TEXT_MAP = {
   accent: 'var(--accent)',
   rose: 'var(--rose-text)',
   violet: 'var(--violet-text)',
+  teal: 'var(--teal-text)',
+  sky: 'var(--sky-text)',
 };
 
 /**

@@ -407,6 +407,14 @@ html.dark .progress-pill strong {
   background: var(--violet-solid);
 }
 
+.progress-fill.teal {
+  background: var(--teal-solid);
+}
+
+.progress-fill.sky {
+  background: var(--sky-solid);
+}
+
 /* =====================================================================
    UTILITÁRIOS, GRIDS E CARDS
    ===================================================================== */
