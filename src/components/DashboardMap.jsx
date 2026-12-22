@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ClipboardCheck, RotateCcw } from 'lucide-react';
+import { ArrowRight, Atom, BookOpen, ClipboardCheck, RotateCcw, Sigma, Sparkles } from 'lucide-react';
 import MathText from './MathText';
 
 const COLOR_TEXT_MAP = {
@@ -13,35 +13,131 @@ const COLOR_TEXT_MAP = {
   sky: 'var(--sky-text)',
 };
 
+const COLOR_BG_MAP = {
+  brand: 'var(--brand-50)',
+  rose: 'var(--rose-bg)',
+  amber: 'var(--amber-bg)',
+  emerald: 'var(--emerald-bg)',
+};
+
+function SubjectIcon({ icon, size = 18 }) {
+  if (icon === 'atom') return <Atom size={size} />;
+  if (icon === 'book') return <BookOpen size={size} />;
+  return <Sigma size={size} />;
+}
+
 /**
- * DashboardMap: overview screen with hero call-to-action, KPI summary,
- * and individual progress bars for each of the 6 learning blocks.
+ * DashboardMap: Multi-Subject Hub Shelf (Matemática, Física, Teologia)
+ * + active subject hero, KPI summary, and individual block progress bars.
  */
-export default function DashboardMap({ metrics, onNavigate, onRequestResetAll }) {
-  const completedBlocks = metrics.blocks.filter((b) => b.percent === 100).length;
+export default function DashboardMap({
+  metrics,
+  activeSubjectId,
+  onSelectSubject,
+  onNavigate,
+  onRequestResetAll,
+}) {
+  const activeSubject =
+    metrics.subjects.find((s) => s.id === activeSubjectId) || metrics.subjects[0];
 
   return (
     <div className="stack">
+      {/* Estante Multi-Matérias */}
+      <div className="stack-sm">
+        <div className="lesson-header-row">
+          <div>
+            <span className="section-kicker">Super App de Estudos • Hub Multi-Matérias</span>
+            <h2 className="page-title" style={{ fontSize: '23px' }}>
+              Meus Cadernos de Estudo
+            </h2>
+          </div>
+          <span className="progress-pill">
+            Global: <strong>{metrics.globalPercent}%</strong>
+          </span>
+        </div>
+
+        <div className="grid-3">
+          {metrics.subjects.map((subj) => {
+            const isActive = subj.id === activeSubject.id;
+            return (
+              <button
+                key={subj.id}
+                type="button"
+                className={`subject-shelf-card ${isActive ? 'active' : ''}`}
+                onClick={() => onSelectSubject(subj.id)}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                  <span
+                    className="subject-icon-badge"
+                    style={{
+                      background: COLOR_BG_MAP[subj.color] || 'var(--brand-50)',
+                      color: COLOR_TEXT_MAP[subj.color] || 'var(--brand-600)',
+                    }}
+                  >
+                    <SubjectIcon icon={subj.icon} size={19} />
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '12px',
+                      fontWeight: 800,
+                      color: COLOR_TEXT_MAP[subj.color] || 'var(--brand-600)',
+                    }}
+                  >
+                    {subj.totalLessons > 0 ? `${subj.percent}%` : 'Novo'}
+                  </span>
+                </div>
+
+                <div>
+                  <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-main)' }}>
+                    {subj.name}
+                  </div>
+                  <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                    {subj.tagline}
+                  </div>
+                </div>
+
+                <div className="block-card-stats" style={{ marginTop: '2px' }}>
+                  <span>
+                    {subj.totalLessons > 0
+                      ? `${subj.readCount}/${subj.totalLessons} aulas`
+                      : 'Aguardando 1º material'}
+                  </span>
+                  {subj.totalQuestions > 0 && <span>{subj.totalQuestions} Q</span>}
+                </div>
+
+                <div className="progress-track">
+                  <div
+                    className={`progress-fill ${subj.color}`}
+                    style={{ width: `${subj.percent}%` }}
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Hero da Matéria Selecionada */}
       <div className="hero">
         <span className="hero-badge">
-          Guia Vivo de Estudo • {metrics.blocks.length} Blocos • {metrics.totalLessons} Aulas •{' '}
-          {metrics.totalQuestions} Questões • KaTeX
+          Caderno de {activeSubject.name} • {activeSubject.blocks.length} Blocos •{' '}
+          {activeSubject.totalLessons} Aulas • {activeSubject.totalQuestions} Questões
         </span>
-        <h2>Caderno de Matemática e Física — Do Alicerce ao Cálculo</h2>
-        <p>
-          Trilha completa construída passo a passo, sem decoreba e sem pular degraus: da aritmética
-          básica e proporções até funções, trigonometria no ciclo, Física com intuição de Cálculo e
-          Probabilidade — com simuladores interativos e rascunho para caneta de tablet.
-        </p>
+        <h2>
+          {activeSubject.name} — {activeSubject.tagline}
+        </h2>
+        <p>{activeSubject.description}</p>
         <div className="hero-actions">
-          <button
-            type="button"
-            className="btn btn-white"
-            onClick={() => onNavigate('t1')}
-          >
-            <span>Começar do Alicerce (Aula 1)</span>
-            <ArrowRight size={16} />
-          </button>
+          {activeSubject.firstLessonId && (
+            <button
+              type="button"
+              className="btn btn-white"
+              onClick={() => onNavigate(activeSubject.firstLessonId)}
+            >
+              <span>Começar {activeSubject.name}</span>
+              <ArrowRight size={16} />
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-glass"
@@ -53,85 +149,112 @@ export default function DashboardMap({ metrics, onNavigate, onRequestResetAll })
         </div>
       </div>
 
+      {/* KPIs da Matéria Ativa */}
       <div className="grid-4">
         <div className="card">
-          <div className="kpi-label">Aulas Concluídas</div>
+          <div className="kpi-label">Aulas ({activeSubject.shortName})</div>
           <div className="kpi-value">
-            {metrics.readCount}
-            <span className="kpi-sub">/ {metrics.totalLessons}</span>
+            {activeSubject.readCount}
+            <span className="kpi-sub">/ {activeSubject.totalLessons}</span>
           </div>
         </div>
         <div className="card">
           <div className="kpi-label">Questões Feitas</div>
           <div className="kpi-value">
-            {metrics.answeredCount}
-            <span className="kpi-sub">/ {metrics.totalQuestions}</span>
+            {activeSubject.answeredCount}
+            <span className="kpi-sub">/ {activeSubject.totalQuestions}</span>
           </div>
         </div>
         <div className="card">
           <div className="kpi-label">Taxa de Acerto</div>
           <div className="kpi-value" style={{ color: 'var(--emerald-solid)' }}>
-            {metrics.accuracy}%
+            {activeSubject.accuracy}%
           </div>
         </div>
         <div className="card">
-          <div className="kpi-label">Blocos Dominados</div>
+          <div className="kpi-label">Progresso Geral</div>
           <div className="kpi-value" style={{ color: 'var(--accent)' }}>
-            {completedBlocks}
-            <span className="kpi-sub">/ {metrics.blocks.length}</span>
+            {metrics.globalPercent}%
           </div>
         </div>
       </div>
 
-      <div className="stack-sm">
-        <h3 style={{ fontSize: '19px', fontWeight: 800 }}>
-          Mapa de Diagnóstico: Edifício Completo ({metrics.blocks.length} Blocos)
-        </h3>
-        <p style={{ fontSize: '14.5px' }}>
-          A Matemática e a Física funcionam como um prédio: cada bloco apoia o próximo. Clique em
-          qualquer bloco para estudar suas aulas (com Gancho Real, Teste de Intuição e 2 questões
-          com dica e rascunho de caneta).
-        </p>
-
-        <div className="grid-2" style={{ marginTop: '6px' }}>
-          {metrics.blocks.map((block) => (
-            <button
-              key={block.id}
-              type="button"
-              className={`block-card ${block.color === 'accent' ? 'accent-highlight' : ''}`}
-              onClick={() => onNavigate(block.firstLessonId)}
-            >
-              <div
-                className="block-card-head"
-                style={{ color: COLOR_TEXT_MAP[block.color] || 'var(--brand-600)' }}
-              >
-                <span>{block.rangeLabel}</span>
-                <span>{block.percent}%</span>
-              </div>
-
-              <div className="block-card-title">{block.title}</div>
-              <MathText text={block.subtitle} as="p" className="block-card-desc" />
-
-              <div className="block-card-stats">
-                <span>
-                  Aulas: {block.readCount}/{block.totalLessons}
-                </span>
-                <span>
-                  Questões: {block.answeredCount}/{block.totalQuestions}
-                  {block.answeredCount > 0 ? ` (${block.correctCount}✓)` : ''}
-                </span>
-              </div>
-
-              <div className="progress-track md">
-                <div
-                  className={`progress-fill ${block.color}`}
-                  style={{ width: `${block.percent}%` }}
-                />
-              </div>
-            </button>
-          ))}
+      {/* Blocos da Matéria Ativa ou Estado Pronto para Novo Material */}
+      {activeSubject.blocks.length === 0 ? (
+        <div className="empty-subject-card">
+          <span
+            className="subject-icon-badge"
+            style={{
+              width: '48px',
+              height: '48px',
+              background: 'var(--amber-bg)',
+              color: 'var(--amber-text)',
+            }}
+          >
+            <Sparkles size={24} />
+          </span>
+          <h3 style={{ fontSize: '19px', fontWeight: 800 }}>
+            Caderno de {activeSubject.name} pronto para começar!
+          </h3>
+          <p style={{ fontSize: '14.5px', maxWidth: '520px', color: 'var(--text-muted)' }}>
+            Toda a estrutura de blocos, aulas estruturadas, <strong>Teste de Intuição</strong>,
+            questões comentadas e <strong>rascunho para caneta (S Pen)</strong> já está preparada.
+            Assim que adicionarmos o seu primeiro material de {activeSubject.name}, os blocos
+            aparecerão automaticamente aqui!
+          </p>
         </div>
-      </div>
+      ) : (
+        <div className="stack-sm">
+          <h3 style={{ fontSize: '19px', fontWeight: 800 }}>
+            Mapa de Diagnóstico: {activeSubject.name} ({activeSubject.blocks.length}{' '}
+            {activeSubject.blocks.length === 1 ? 'Bloco' : 'Blocos'})
+          </h3>
+          <p style={{ fontSize: '14.5px' }}>
+            Clique em qualquer bloco abaixo para começar ou continuar seus estudos. Cada aula possui
+            gancho real, explicação clara com exemplos, Teste de Intuição e 2 questões com dica e
+            rascunho para caneta.
+          </p>
+
+          <div className="grid-2" style={{ marginTop: '6px' }}>
+            {activeSubject.blocks.map((block) => (
+              <button
+                key={block.id}
+                type="button"
+                className={`block-card ${block.color === 'accent' ? 'accent-highlight' : ''}`}
+                onClick={() => onNavigate(block.firstLessonId)}
+              >
+                <div
+                  className="block-card-head"
+                  style={{ color: COLOR_TEXT_MAP[block.color] || 'var(--brand-600)' }}
+                >
+                  <span>{block.rangeLabel}</span>
+                  <span>{block.percent}%</span>
+                </div>
+
+                <div className="block-card-title">{block.title}</div>
+                <MathText text={block.subtitle} as="p" className="block-card-desc" />
+
+                <div className="block-card-stats">
+                  <span>
+                    Aulas: {block.readCount}/{block.totalLessons}
+                  </span>
+                  <span>
+                    Questões: {block.answeredCount}/{block.totalQuestions}
+                    {block.answeredCount > 0 ? ` (${block.correctCount}✓)` : ''}
+                  </span>
+                </div>
+
+                <div className="progress-track md">
+                  <div
+                    className={`progress-fill ${block.color}`}
+                    style={{ width: `${block.percent}%` }}
+                  />
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div style={{ textAlign: 'right' }}>
         <button

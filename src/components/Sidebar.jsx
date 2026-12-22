@@ -1,49 +1,64 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Atom,
+  BookOpen,
   Check,
   ChevronDown,
   ChevronRight,
   ClipboardCheck,
   Compass,
   Moon,
+  Sigma,
   Sun,
   X,
 } from 'lucide-react';
-import { BLOCKS, TOTAL_QUESTIONS } from '../data';
+import { SUBJECTS, TOTAL_QUESTIONS, getBlocksBySubject } from '../data';
+
+function SubjectIcon({ icon, size = 16 }) {
+  if (icon === 'atom') return <Atom size={size} />;
+  if (icon === 'book') return <BookOpen size={size} />;
+  return <Sigma size={size} />;
+}
 
 /**
- * Sidebar: collapsible block navigation, global progress bar, theme toggle,
- * Dashboard Map link, and Simulado Geral shortcut.
+ * Sidebar: multi-subject switcher, collapsible block navigation for the active subject,
+ * progress bar, theme toggle, Dashboard Map link, and Simulado Geral shortcut.
  */
 export default function Sidebar({
   open,
   onClose,
+  activeSubjectId,
+  onSelectSubject,
   currentView,
   readTopics,
   onNavigate,
-  globalPercent,
-  readCount,
-  totalLessons,
+  subjectPercent,
+  subjectReadCount,
+  subjectTotalLessons,
   theme,
   onToggleTheme,
 }) {
+  const activeSubject = SUBJECTS.find((s) => s.id === activeSubjectId) || SUBJECTS[0];
+  const activeBlocks = getBlocksBySubject(activeSubject.id);
+
   const [expandedBlocks, setExpandedBlocks] = useState(() => {
     const initial = {};
-    BLOCKS.forEach((b) => {
-      initial[b.id] = true;
+    SUBJECTS.forEach((s) => {
+      s.blocks.forEach((b) => {
+        initial[b.id] = true;
+      });
     });
     return initial;
   });
 
-  // Automatically expand the block containing the active lesson
   useEffect(() => {
-    const activeBlock = BLOCKS.find((b) => b.lessons.some((l) => l.id === currentView));
+    const activeBlock = activeBlocks.find((b) => b.lessons.some((l) => l.id === currentView));
     if (activeBlock) {
       setExpandedBlocks((prev) =>
         prev[activeBlock.id] ? prev : { ...prev, [activeBlock.id]: true }
       );
     }
-  }, [currentView]);
+  }, [currentView, activeBlocks]);
 
   const toggleBlock = (blockId) => {
     setExpandedBlocks((prev) => ({ ...prev, [blockId]: !prev[blockId] }));
@@ -53,7 +68,7 @@ export default function Sidebar({
     <>
       {open && <div className="mobile-overlay" onClick={onClose} aria-hidden="true" />}
 
-      <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Navegação do curso">
+      <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Navegação do caderno">
         <div className="sidebar-header">
           <button
             type="button"
@@ -64,11 +79,11 @@ export default function Sidebar({
             }}
           >
             <div className="brand-logo" aria-hidden="true">
-              ∑
+              <SubjectIcon icon={activeSubject.icon} size={20} />
             </div>
             <div>
-              <div className="brand-title">Matemática e Física</div>
-              <div className="brand-sub">Fundamentos Interativos</div>
+              <div className="brand-title">Caderno de Estudos</div>
+              <div className="brand-sub">{activeSubject.name} • Hub</div>
             </div>
           </button>
 
@@ -82,20 +97,42 @@ export default function Sidebar({
           </button>
         </div>
 
+        {/* Seletor rápido de Matérias */}
+        <div className="subject-switcher" role="tablist" aria-label="Escolher matéria">
+          {SUBJECTS.map((subj) => {
+            const isActive = subj.id === activeSubject.id;
+            return (
+              <button
+                key={subj.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`subject-tab ${isActive ? 'active' : ''}`}
+                onClick={() => {
+                  onSelectSubject(subj.id);
+                  onClose();
+                }}
+              >
+                <SubjectIcon icon={subj.icon} size={15} />
+                <span>{subj.shortName}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="sidebar-progress">
           <div className="sidebar-progress-head">
             <span>
-              Progresso Global ({readCount}/{totalLessons} aulas)
+              {activeSubject.name} ({subjectReadCount}/{subjectTotalLessons} aulas)
             </span>
-            <strong>{globalPercent}%</strong>
+            <strong>{subjectPercent}%</strong>
           </div>
           <div className="progress-track md">
-            <div className="progress-fill" style={{ width: `${globalPercent}%` }} />
+            <div className="progress-fill" style={{ width: `${subjectPercent}%` }} />
           </div>
         </div>
 
         <nav className="sidebar-nav">
-          {/* Visão Geral */}
           <div className="nav-group">
             <button
               type="button"
@@ -107,64 +144,79 @@ export default function Sidebar({
             >
               <span className="nav-item-left">
                 <Compass size={16} />
-                <span className="nav-label">Mapa de Diagnóstico</span>
+                <span className="nav-label">Hub e Mapa de {activeSubject.name}</span>
               </span>
               <span className="nav-badge">Início</span>
             </button>
           </div>
 
-          {/* Blocos colapsáveis */}
-          {BLOCKS.map((block) => {
-            const isExpanded = Boolean(expandedBlocks[block.id]);
-            const blockRead = block.lessons.filter((l) => readTopics.includes(l.id)).length;
-            return (
-              <div key={block.id} className="nav-group">
-                <button
-                  type="button"
-                  className="nav-group-toggle"
-                  onClick={() => toggleBlock(block.id)}
-                  aria-expanded={isExpanded}
-                >
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {block.navTitle}
-                  </span>
-                  <span className="nav-group-meta">
-                    <span>
-                      {blockRead}/{block.lessons.length}
+          {activeBlocks.length === 0 ? (
+            <div
+              className="card-subtle"
+              style={{ margin: '8px 6px', fontSize: '12.5px', color: 'var(--text-muted)' }}
+            >
+              Nenhuma aula adicionada ainda em <strong>{activeSubject.name}</strong>. Caderno pronto
+              para receber o primeiro material!
+            </div>
+          ) : (
+            activeBlocks.map((block) => {
+              const isExpanded = Boolean(expandedBlocks[block.id]);
+              const blockRead = block.lessons.filter((l) => readTopics.includes(l.id)).length;
+              return (
+                <div key={block.id} className="nav-group">
+                  <button
+                    type="button"
+                    className="nav-group-toggle"
+                    onClick={() => toggleBlock(block.id)}
+                    aria-expanded={isExpanded}
+                  >
+                    <span
+                      style={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {block.navTitle}
                     </span>
-                    {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  </span>
-                </button>
+                    <span className="nav-group-meta">
+                      <span>
+                        {blockRead}/{block.lessons.length}
+                      </span>
+                      {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                    </span>
+                  </button>
 
-                {isExpanded && (
-                  <div className="nav-group-items">
-                    {block.lessons.map((lesson) => {
-                      const active = currentView === lesson.id;
-                      const isRead = readTopics.includes(lesson.id);
-                      return (
-                        <button
-                          key={lesson.id}
-                          type="button"
-                          className={`nav-item ${active ? 'active' : ''}`}
-                          onClick={() => {
-                            onNavigate(lesson.id);
-                            onClose();
-                          }}
-                        >
-                          <span className="nav-label">{lesson.navLabel}</span>
-                          {isRead && (
-                            <span className="nav-check" title="Aula concluída">
-                              <Check size={15} strokeWidth={3} />
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  {isExpanded && (
+                    <div className="nav-group-items">
+                      {block.lessons.map((lesson) => {
+                        const active = currentView === lesson.id;
+                        const isRead = readTopics.includes(lesson.id);
+                        return (
+                          <button
+                            key={lesson.id}
+                            type="button"
+                            className={`nav-item ${active ? 'active' : ''}`}
+                            onClick={() => {
+                              onNavigate(lesson.id);
+                              onClose();
+                            }}
+                          >
+                            <span className="nav-label">{lesson.navLabel}</span>
+                            {isRead && (
+                              <span className="nav-check" title="Aula concluída">
+                                <Check size={15} strokeWidth={3} />
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
         </nav>
 
         <div className="sidebar-footer">

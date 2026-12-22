@@ -15,6 +15,7 @@ export default function App() {
     sketches,
     metrics,
     navigateTo,
+    selectSubject,
     toggleTheme,
     togglePenOnlyMode,
     toggleReadTopic,
@@ -52,6 +53,14 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [navigateTo]
+  );
+
+  const handleSelectSubject = useCallback(
+    (subjectId) => {
+      selectSubject(subjectId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [selectSubject]
   );
 
   const handleToggleReadTopic = useCallback(
@@ -97,23 +106,28 @@ export default function App() {
     });
   }, [resetAll, showToast]);
 
-  const headerMeta = getHeaderMeta(state.currentView);
+  const headerMeta = getHeaderMeta(state.currentView, state.activeSubjectId);
   const currentLesson =
     state.currentView !== 'inicio' && state.currentView !== 'simulado'
       ? getLessonById(state.currentView)
       : null;
+
+  const activeSubjectMetrics =
+    metrics.subjects.find((s) => s.id === state.activeSubjectId) || metrics.subjects[0];
 
   return (
     <div className="app-shell">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        activeSubjectId={state.activeSubjectId}
+        onSelectSubject={handleSelectSubject}
         currentView={state.currentView}
         readTopics={state.readTopics}
         onNavigate={handleNavigate}
-        globalPercent={metrics.globalPercent}
-        readCount={metrics.readCount}
-        totalLessons={metrics.totalLessons}
+        subjectPercent={activeSubjectMetrics.percent}
+        subjectReadCount={activeSubjectMetrics.readCount}
+        subjectTotalLessons={activeSubjectMetrics.totalLessons}
         theme={state.theme}
         onToggleTheme={toggleTheme}
       />
@@ -138,8 +152,8 @@ export default function App() {
 
             <div className="topbar-right">
               <div className="progress-pill">
-                <span>Progresso:</span>
-                <strong>{metrics.globalPercent}%</strong>
+                <span>{activeSubjectMetrics.shortName}:</span>
+                <strong>{activeSubjectMetrics.percent}%</strong>
               </div>
               <button
                 type="button"
@@ -156,7 +170,7 @@ export default function App() {
           <div className="progress-track square">
             <div
               className="progress-fill"
-              style={{ width: `${metrics.globalPercent}%` }}
+              style={{ width: `${activeSubjectMetrics.percent}%` }}
             />
           </div>
         </header>
@@ -198,6 +212,8 @@ export default function App() {
           ) : (
             <DashboardMap
               metrics={metrics}
+              activeSubjectId={state.activeSubjectId}
+              onSelectSubject={handleSelectSubject}
               onNavigate={handleNavigate}
               onRequestResetAll={requestResetAll}
             />

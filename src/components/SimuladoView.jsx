@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { ALL_LESSONS, ALL_QUESTIONS, BLOCKS, TOTAL_QUESTIONS } from '../data';
+import { ALL_LESSONS, ALL_QUESTIONS, BLOCKS, SUBJECTS, TOTAL_QUESTIONS } from '../data';
 import QuizCard from './QuizCard';
 
 /**
- * SimuladoView: gathers all 34 questions with filtering by Block or Lesson
- * and a button to reset/retry the exam.
+ * SimuladoView: gathers all questions across all subjects with filtering by
+ * Subject, Block, or Lesson and a button to reset/retry the exam.
  */
 export default function SimuladoView({
   filter,
@@ -24,6 +24,12 @@ export default function SimuladoView({
   const filtered = useMemo(() => {
     return ALL_QUESTIONS.filter((q) => {
       if (filter === 'all') return true;
+      if (filter.startsWith('subject:')) {
+        return q.subjectId === filter.slice('subject:'.length);
+      }
+      if (filter.startsWith('block:')) {
+        return q.blockId === filter.slice('block:'.length);
+      }
       if (BLOCKS.some((b) => b.name === filter)) return q.block === filter;
       return q.topicId === filter;
     });
@@ -46,7 +52,7 @@ export default function SimuladoView({
     <div className="stack">
       <div className="lesson-header-row" style={{ gap: '12px' }}>
         <div>
-          <span className="section-kicker">Avaliação Interativa</span>
+          <span className="section-kicker">Avaliação Interativa • Multi-Matérias</span>
           <h2 className="page-title">Simulado Geral</h2>
         </div>
 
@@ -80,10 +86,20 @@ export default function SimuladoView({
               value={filter}
               onChange={(e) => onFilterChange(e.target.value)}
             >
-              <option value="all">Todas as Questões ({TOTAL_QUESTIONS})</option>
+              <option value="all">Todas as Matérias ({TOTAL_QUESTIONS} Q)</option>
+              <optgroup label="Por Matéria">
+                {SUBJECTS.filter((s) => s.blocks.length > 0).map((s) => {
+                  const count = ALL_QUESTIONS.filter((q) => q.subjectId === s.id).length;
+                  return (
+                    <option key={s.id} value={`subject:${s.id}`}>
+                      Apenas {s.name} ({count} Q)
+                    </option>
+                  );
+                })}
+              </optgroup>
               <optgroup label="Por Bloco">
                 {BLOCKS.map((b) => (
-                  <option key={b.id} value={b.name}>
+                  <option key={b.id} value={`block:${b.id}`}>
                     {b.filterLabel}
                   </option>
                 ))}
@@ -91,7 +107,7 @@ export default function SimuladoView({
               <optgroup label="Por Aula">
                 {ALL_LESSONS.map((lesson) => (
                   <option key={lesson.id} value={lesson.id}>
-                    {lesson.navLabel}
+                    [{lesson.subjectName}] {lesson.navLabel}
                   </option>
                 ))}
               </optgroup>

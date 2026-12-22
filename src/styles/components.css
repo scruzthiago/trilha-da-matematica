@@ -139,6 +139,95 @@ html.dark .sidebar-progress-head strong {
   color: var(--accent);
 }
 
+/* Seletor de Matérias na Sidebar */
+.subject-switcher {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--bg-surface);
+}
+
+.subject-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.subject-tab:hover {
+  color: var(--text-main);
+  background: var(--bg-hover);
+}
+
+.subject-tab.active {
+  background: var(--brand-50);
+  border-color: var(--brand-500);
+  color: var(--brand-600);
+}
+
+html.dark .subject-tab.active {
+  color: var(--brand-500);
+}
+
+/* Estante de Matérias no Hub */
+.subject-shelf-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.subject-shelf-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-500);
+  box-shadow: var(--shadow-md);
+}
+
+.subject-shelf-card.active {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+}
+
+.subject-icon-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.empty-subject-card {
+  background: var(--bg-surface);
+  border: 1.5px dashed var(--amber-border);
+  border-radius: var(--radius-xl);
+  padding: 28px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
