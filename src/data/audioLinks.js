@@ -7,21 +7,25 @@
  * 2. Cole a URL direta no campo `url` da aula/capítulo (ou disciplina) abaixo.
  *    Enquanto `url` estiver vazio (''), o player fica oculto para manter o visual limpo.
  */
-const GRUDEM_CAP1_A_3_AUDIO = {
-  url: 'https://github.com/scruzthiago/trilha-da-matematica/releases/download/grudem/Como_organizar_a_Biblia_com_Teologia_Sistematica.mp3',
-  title: 'Como organizar a Bíblia com Teologia Sistemática',
-  subtitle: 'Resumo em Áudio (NotebookLM) · Capítulos 1 a 3',
-  storageKey: 'teo_sis_cap1_a_3',
-};
-
-export const SCOPE_AUDIO_LINKS = {
-  teologia_sistematica: GRUDEM_CAP1_A_3_AUDIO,
-};
+export const SCOPE_AUDIO_LINKS = {};
 
 export const AUDIO_LINKS = {
-  teo_sis_cap1: GRUDEM_CAP1_A_3_AUDIO,
-  teo_sis_cap2: GRUDEM_CAP1_A_3_AUDIO,
-  teo_sis_cap3: GRUDEM_CAP1_A_3_AUDIO,
+  teo_sis_cap1: {
+    url: '',
+    title: 'Resumo em Áudio — Cap. 1 (NotebookLM)',
+    subtitle: 'Introdução à Teologia Sistemática',
+  },
+  teo_sis_cap2: {
+    url: 'https://github.com/scruzthiago/trilha-da-matematica/releases/download/grudem/Como_organizar_a_Biblia_com_Teologia_Sistematica.mp3',
+    title: 'Como organizar a Bíblia com Teologia Sistemática',
+    subtitle: 'Resumo em Áudio (NotebookLM) · Capítulo 2',
+    storageKey: 'teo_sis_cap2',
+  },
+  teo_sis_cap3: {
+    url: '',
+    title: 'Resumo em Áudio — Cap. 3 (NotebookLM)',
+    subtitle: 'O Cânon das Escrituras',
+  },
 };
 
 /**
