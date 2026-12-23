@@ -13,10 +13,12 @@ import {
 import MathText from './MathText';
 import QuizCard from './QuizCard';
 import BookChapterReader from './BookChapterReader';
+import AudioOverviewPlayer from './AudioOverviewPlayer';
 import QuadraticSim from './simulators/QuadraticSim';
 import UnitCircleSim from './simulators/UnitCircleSim';
 import DerivativeSim from './simulators/DerivativeSim';
 import { getLessonNeighbors, getQuestionsByTopic, TOTAL_QUESTIONS } from '../data';
+import { getAudioForLesson } from '../data/audioLinks';
 
 function IntuitionCheckCard({ section }) {
   const [revealed, setRevealed] = useState(false);
@@ -652,6 +654,7 @@ export default function LessonView({
 
   const answeredInLesson = questions.filter((q) => answers[q.id] !== undefined).length;
   const isTeologia = lesson.subjectId === 'teologia';
+  const lessonAudio = getAudioForLesson(lesson);
 
   const switchTab = (tab) => {
     setActiveTab(tab);
@@ -713,6 +716,8 @@ export default function LessonView({
           />
         )}
       </div>
+
+      {lessonAudio && <AudioOverviewPlayer lessonId={lesson.id} audio={lessonAudio} />}
 
       {hasTabs ? (
         <>

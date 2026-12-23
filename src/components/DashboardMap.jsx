@@ -10,6 +10,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import MathText from './MathText';
+import AudioOverviewPlayer from './AudioOverviewPlayer';
+import { getAudioForScope } from '../data/audioLinks';
 
 function SubjectIcon({ icon, size = 17 }) {
   if (icon === 'atom') return <Atom size={size} />;
@@ -41,6 +43,7 @@ export default function DashboardMap({
     : null;
 
   const focusScope = activeSubSubject || activeSubject;
+  const scopeAudio = getAudioForScope(focusScope.id);
   const isTeologia = activeSubject.id === 'teologia';
   const unitLabel = isTeologia ? 'Capítulos' : 'Aulas';
   const blockLabelSingular = isTeologia ? 'Parte' : 'Bloco';
@@ -217,6 +220,8 @@ export default function DashboardMap({
           </button>
         </div>
       </section>
+
+      {scopeAudio && <AudioOverviewPlayer lessonId={focusScope.id} audio={scopeAudio} />}
 
       {/* Barra Unificada de Métricas */}
       <section className="kpi-strip" aria-label="Indicadores de progresso">
