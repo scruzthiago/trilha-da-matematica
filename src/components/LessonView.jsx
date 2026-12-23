@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   BrainCircuit,
-  Check,
   ChevronDown,
   ClipboardCheck,
   Compass,
@@ -14,6 +14,12 @@ import MathText from './MathText';
 import QuizCard from './QuizCard';
 import BookChapterReader from './BookChapterReader';
 import AudioOverviewPlayer from './AudioOverviewPlayer';
+import {
+  AnimatedCheckmark,
+  CollapsibleContent,
+  ContentFade,
+  SPRING_TAB,
+} from './MotionPrimitives';
 import QuadraticSim from './simulators/QuadraticSim';
 import UnitCircleSim from './simulators/UnitCircleSim';
 import DerivativeSim from './simulators/DerivativeSim';
@@ -53,11 +59,11 @@ function IntuitionCheckCard({ section }) {
         </button>
       </div>
 
-      {revealed && (
+      <CollapsibleContent isOpen={revealed}>
         <div className="intuition-answer">
           <MathText text={section.answer} as="div" />
         </div>
-      )}
+      </CollapsibleContent>
     </div>
   );
 }
@@ -544,7 +550,7 @@ function SectionRenderer({ section, bridgeDone, onToggleBridgeStep }) {
                     onClick={() => onToggleBridgeStep(step.id)}
                     aria-label={isDone ? `Desmarcar ${step.title}` : `Marcar ${step.title}`}
                   >
-                    {isDone && <Check size={14} strokeWidth={3} />}
+                    {isDone && <AnimatedCheckmark size={14} strokeWidth={3} />}
                   </button>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-muted)' }}>
@@ -722,84 +728,89 @@ export default function LessonView({
       {hasTabs ? (
         <>
           <div className="lesson-tabs" role="tablist" aria-label="Seções do capítulo">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'full'}
-              className={`lesson-tab ${activeTab === 'full' ? 'active' : ''}`}
-              onClick={() => switchTab('full')}
-            >
-              <BookOpen size={16} />
-              <span>1. Capítulo na Íntegra</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'summary'}
-              className={`lesson-tab ${activeTab === 'summary' ? 'active' : ''}`}
-              onClick={() => switchTab('summary')}
-            >
-              <Sparkles size={16} />
-              <span>2. Resumo Explicativo</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'quiz'}
-              className={`lesson-tab ${activeTab === 'quiz' ? 'active' : ''}`}
-              onClick={() => switchTab('quiz')}
-            >
-              <ClipboardCheck size={16} />
-              <span>3. Perguntas</span>
-              <span className="lesson-tab-badge">
-                {answeredInLesson}/{questions.length}
-              </span>
-            </button>
+            {[
+              { id: 'full', label: '1. Capítulo na Íntegra', icon: <BookOpen size={15} /> },
+              { id: 'summary', label: '2. Resumo Explicativo', icon: <Sparkles size={15} /> },
+              {
+                id: 'quiz',
+                label: '3. Perguntas',
+                icon: <ClipboardCheck size={15} />,
+                badge: `${answeredInLesson}/${questions.length}`,
+              },
+            ].map((tab) => {
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`lesson-tab ${isSelected ? 'active' : ''}`}
+                  onClick={() => switchTab(tab.id)}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId={`lesson-tab-pill-${lesson.id}`}
+                      className="sliding-pill"
+                      transition={SPRING_TAB}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="pill-label lesson-tab-inner">
+                    {tab.icon}
+                    <span>{tab.label}</span>
+                    {tab.badge && <span className="lesson-tab-badge">{tab.badge}</span>}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {activeTab === 'full' && (
-            <BookChapterReader
-              chapter={lesson.fullText}
-              onGoToSummary={() => switchTab('summary')}
-            />
-          )}
+          <ContentFade fadeKey={activeTab}>
+            {activeTab === 'full' && (
+              <BookChapterReader
+                chapter={lesson.fullText}
+                onGoToSummary={() => switchTab('summary')}
+              />
+            )}
 
-          {activeTab === 'summary' && (
-            <div className="stack">
-              {lesson.sections.map((section, idx) => (
-                <SectionRenderer
-                  key={`${lesson.id}-sec-${idx}`}
-                  section={section}
-                  bridgeDone={bridgeDone}
-                  onToggleBridgeStep={onToggleBridgeStep}
-                />
-              ))}
+            {activeTab === 'summary' && (
+              <div className="stack">
+                {lesson.sections.map((section, idx) => (
+                  <SectionRenderer
+                    key={`${lesson.id}-sec-${idx}`}
+                    section={section}
+                    bridgeDone={bridgeDone}
+                    onToggleBridgeStep={onToggleBridgeStep}
+                  />
+                ))}
 
-              {questions.length > 0 && (
-                <div className="chapter-cta-row">
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '14.5px', color: 'var(--text-main)' }}>
-                      Pronto para testar seu entendimento?
+                {questions.length > 0 && (
+                  <div className="chapter-cta-row">
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: '14.5px', color: 'var(--text-main)' }}>
+                        Pronto para testar seu entendimento?
+                      </div>
+                      <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                        Resolva as {questions.length} perguntas deste capítulo para fixar os conceitos.
+                      </div>
                     </div>
-                    <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      Resolva as {questions.length} perguntas deste capítulo para fixar os conceitos.
-                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => switchTab('quiz')}
+                    >
+                      <ClipboardCheck size={14} />
+                      <span>Ir para as Perguntas ({questions.length})</span>
+                      <ArrowRight size={14} />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => switchTab('quiz')}
-                  >
-                    <ClipboardCheck size={14} />
-                    <span>Ir para as Perguntas ({questions.length})</span>
-                    <ArrowRight size={14} />
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+                )}
+              </div>
+            )}
 
-          {activeTab === 'quiz' && questions.length > 0 && renderQuizSection()}
+            {activeTab === 'quiz' && questions.length > 0 && renderQuizSection()}
+          </ContentFade>
         </>
       ) : (
         <>
@@ -822,7 +833,7 @@ export default function LessonView({
           className={`btn ${isRead ? 'btn-success' : 'btn-secondary'}`}
           onClick={() => onToggleRead(lesson.id)}
         >
-          {isRead && <Check size={16} strokeWidth={3} />}
+          {isRead && <AnimatedCheckmark size={16} strokeWidth={2.8} />}
           <span>
             {isRead
               ? isTeologia

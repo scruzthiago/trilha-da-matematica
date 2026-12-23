@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Atom,
   BookMarked,
   BookOpen,
-  Check,
   ChevronDown,
-  ChevronRight,
   ClipboardCheck,
   Compass,
   Layers,
@@ -15,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { BLOCKS, SUBJECTS, TOTAL_QUESTIONS, getBlocksBySubject } from '../data';
+import { AnimatedCheckmark, CollapsibleContent, SPRING_TAB } from './MotionPrimitives';
 
 function SubjectIcon({ icon, size = 16 }) {
   if (icon === 'atom') return <Atom size={size} />;
@@ -129,8 +129,18 @@ export default function Sidebar({
                   onClose();
                 }}
               >
-                <SubjectIcon icon={subj.icon} size={15} />
-                <span>{subj.shortName}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="sidebar-subject-pill"
+                    className="sliding-pill"
+                    transition={SPRING_TAB}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="pill-label subject-tab-inner">
+                  <SubjectIcon icon={subj.icon} size={15} />
+                  <span>{subj.shortName}</span>
+                </span>
               </button>
             );
           })}
@@ -234,11 +244,14 @@ export default function Sidebar({
                       <span>
                         {blockRead}/{block.lessons.length}
                       </span>
-                      {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                      <ChevronDown
+                        size={14}
+                        className={`nav-chevron ${isExpanded ? 'open' : ''}`}
+                      />
                     </span>
                   </button>
 
-                  {isExpanded && (
+                  <CollapsibleContent isOpen={isExpanded}>
                     <div className="nav-group-items">
                       {block.lessons.map((lesson) => {
                         const active = currentView === lesson.id;
@@ -256,14 +269,14 @@ export default function Sidebar({
                             <span className="nav-label">{lesson.navLabel}</span>
                             {isRead && (
                               <span className="nav-check" title="Concluído">
-                                <Check size={15} strokeWidth={3} />
+                                <AnimatedCheckmark size={14} strokeWidth={2.8} />
                               </span>
                             )}
                           </button>
                         );
                       })}
                     </div>
-                  )}
+                  </CollapsibleContent>
                 </div>
               );
             })

@@ -8,6 +8,7 @@ import {
   RotateCcw,
   RotateCw,
 } from 'lucide-react';
+import { BlurSwap } from './MotionPrimitives';
 
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
@@ -201,7 +202,7 @@ export default function AudioOverviewPlayer({ lessonId, audio }) {
             title="Alterar velocidade de reprodução"
             aria-label={`Velocidade ${speed}x`}
           >
-            {speed}x
+            <BlurSwap swapKey={speed}>{speed}x</BlurSwap>
           </button>
           <a
             href={audio.rawUrl || audio.url}
@@ -242,7 +243,9 @@ export default function AudioOverviewPlayer({ lessonId, audio }) {
               onClick={togglePlay}
               aria-label={isPlaying ? 'Pausar áudio' : 'Reproduzir áudio'}
             >
-              {isPlaying ? <Pause size={15} /> : <Play size={15} style={{ marginLeft: '1px' }} />}
+              <BlurSwap swapKey={isPlaying ? 'pause' : 'play'}>
+                {isPlaying ? <Pause size={15} /> : <Play size={15} style={{ marginLeft: '1px' }} />}
+              </BlurSwap>
             </button>
 
             <button

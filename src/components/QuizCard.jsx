@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Check, Lightbulb, RotateCcw, X } from 'lucide-react';
+import { Lightbulb, RotateCcw, X } from 'lucide-react';
 import MathText from './MathText';
 import PenScratchpad from './PenScratchpad';
+import { AnimatedCheckmark, CollapsibleContent } from './MotionPrimitives';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -68,7 +69,7 @@ export default function QuizCard({
               </span>
             </button>
 
-            {showHint && (
+            <CollapsibleContent isOpen={showHint}>
               <div className="hint-box">
                 <div
                   style={{
@@ -82,7 +83,7 @@ export default function QuizCard({
                 </div>
                 <MathText text={question.hint} as="div" />
               </div>
-            )}
+            </CollapsibleContent>
           </div>
         )}
       </div>
@@ -95,10 +96,10 @@ export default function QuizCard({
             if (idx === question.correctIndex) {
               cls += ' correct';
               mark = (
-                <Check
+                <AnimatedCheckmark
                   size={18}
-                  strokeWidth={3}
-                  style={{ color: 'var(--emerald-solid)', flexShrink: 0 }}
+                  strokeWidth={2.8}
+                  style={{ color: 'var(--emerald-solid)' }}
                 />
               );
             } else if (idx === selectedIndex) {
@@ -133,7 +134,7 @@ export default function QuizCard({
         })}
       </div>
 
-      {isAnswered && (
+      <CollapsibleContent isOpen={isAnswered}>
         <div className={`explanation-box ${isCorrect ? 'ok' : 'fail'}`}>
           <div className="explanation-head">
             <strong
@@ -144,7 +145,11 @@ export default function QuizCard({
                 gap: '6px',
               }}
             >
-              {isCorrect ? <Check size={16} strokeWidth={3} /> : <X size={16} strokeWidth={3} />}
+              {isCorrect ? (
+                <AnimatedCheckmark size={16} strokeWidth={2.8} />
+              ) : (
+                <X size={16} strokeWidth={2.8} />
+              )}
               {isCorrect
                 ? 'Boa! Você pegou a lógica!'
                 : 'Calma, vamos destravar esse raciocínio juntos:'}
@@ -152,7 +157,7 @@ export default function QuizCard({
             <span
               style={{
                 fontSize: '12px',
-                fontWeight: 700,
+                fontWeight: 600,
                 padding: '3px 10px',
                 borderRadius: '999px',
                 background: 'var(--bg-surface)',
@@ -181,7 +186,7 @@ export default function QuizCard({
             </button>
           </div>
         </div>
-      )}
+      </CollapsibleContent>
     </div>
   );
 }

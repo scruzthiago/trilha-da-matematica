@@ -8,6 +8,7 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react';
+import { CollapsibleContent } from './MotionPrimitives';
 
 const MAX_UNDO_STEPS = 20;
 
@@ -375,7 +376,7 @@ export default function PenScratchpad({
         )}
       </div>
 
-      {open && (
+      <CollapsibleContent isOpen={open}>
         <div className="pad-panel">
           <div className="pad-toolbar">
             <div className="pad-tools-group">
@@ -481,7 +482,7 @@ export default function PenScratchpad({
             </div>
           </div>
         </div>
-      )}
+      </CollapsibleContent>
     </div>
   );
 }

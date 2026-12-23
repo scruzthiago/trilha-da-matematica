@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   BookOpen,
@@ -9,6 +10,7 @@ import {
   Quote,
   Sparkles,
 } from 'lucide-react';
+import { SPRING_TAB } from './MotionPrimitives';
 
 const FONT_SIZES = [
   { label: 'P', px: 15.5 },
@@ -159,24 +161,29 @@ export default function BookChapterReader({ chapter, onGoToSummary }) {
 
         <div className="chapter-controls-group">
           <div className="chapter-font-controls" role="group" aria-label="Tipo de fonte">
-            <button
-              type="button"
-              className={`chapter-font-btn ${fontFamily === 'serif' ? 'active' : ''}`}
-              onClick={() => setFontFamily('serif')}
-              aria-pressed={fontFamily === 'serif'}
-              title="Fonte com serifa (estilo livro)"
-            >
-              Serifa
-            </button>
-            <button
-              type="button"
-              className={`chapter-font-btn ${fontFamily === 'sans' ? 'active' : ''}`}
-              onClick={() => setFontFamily('sans')}
-              aria-pressed={fontFamily === 'sans'}
-              title="Fonte sem serifa"
-            >
-              Sans
-            </button>
+            {[
+              { id: 'serif', label: 'Serifa', title: 'Fonte com serifa (estilo livro)' },
+              { id: 'sans', label: 'Sans', title: 'Fonte sem serifa' },
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`chapter-font-btn ${fontFamily === opt.id ? 'active' : ''}`}
+                onClick={() => setFontFamily(opt.id)}
+                aria-pressed={fontFamily === opt.id}
+                title={opt.title}
+              >
+                {fontFamily === opt.id && (
+                  <motion.span
+                    layoutId="reader-font-pill"
+                    className="sliding-pill subtle"
+                    transition={SPRING_TAB}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="pill-label">{opt.label}</span>
+              </button>
+            ))}
           </div>
 
           <div className="chapter-font-controls" role="group" aria-label="Tamanho da fonte">

@@ -138,11 +138,11 @@
 }
 
 .subject-tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
   padding: 7px 4px;
   border-radius: 7px;
   border: 1px solid transparent;
@@ -150,7 +150,15 @@
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 500;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out);
+  transition: background-color 150ms ease, color 150ms ease, transform 140ms var(--ease-out);
+}
+
+.subject-tab-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
 }
 
 .subject-tab:active {
@@ -165,11 +173,8 @@
 }
 
 .subject-tab.active {
-  background: var(--bg-surface);
-  border-color: var(--border);
   color: var(--text-main);
   font-weight: 600;
-  box-shadow: var(--shadow-sm);
 }
 
 .subject-tab.active svg {
@@ -1924,7 +1929,7 @@ html.dark .sim-slider-val {
 }
 
 /* =====================================================================
-   MODAL E TOAST (ANIMAÇÕES NATURAIS EMIL KOWALSKI)
+   MODAL E TOAST (CONTROLADOS POR MOTION COM SAÍDA INTERROMPÍVEL)
    ===================================================================== */
 .modal-backdrop {
   position: fixed;
@@ -1936,12 +1941,6 @@ html.dark .sim-slider-val {
   justify-content: center;
   padding: 16px;
   backdrop-filter: blur(2px);
-  opacity: 1;
-  transition: opacity 180ms ease;
-
-  @starting-style {
-    opacity: 0;
-  }
 }
 
 .modal-box {
@@ -1952,14 +1951,7 @@ html.dark .sim-slider-val {
   width: 100%;
   padding: 22px;
   box-shadow: var(--shadow-lg);
-  opacity: 1;
-  transform: scale(1);
-  transition: transform 200ms var(--ease-out), opacity 180ms ease;
-
-  @starting-style {
-    opacity: 0;
-    transform: scale(0.96);
-  }
+  transform-origin: center;
 }
 
 .toast {
@@ -1977,14 +1969,6 @@ html.dark .sim-slider-val {
   display: flex;
   align-items: center;
   gap: 8px;
-  opacity: 1;
-  transform: translateY(0);
-  transition: transform 220ms var(--ease-out), opacity 180ms ease;
-
-  @starting-style {
-    opacity: 0;
-    transform: translateY(8px);
-  }
 }
 
 /* =====================================================================
@@ -2007,10 +1991,10 @@ html.dark .sim-slider-val {
 }
 
 .lesson-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
   padding: 9px 12px;
   border-radius: 7px;
   border: 1px solid transparent;
@@ -2018,7 +2002,14 @@ html.dark .sim-slider-val {
   color: var(--text-muted);
   font-size: 13px;
   font-weight: 500;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out);
+  transition: background-color 150ms ease, color 150ms ease, transform 140ms var(--ease-out);
+}
+
+.lesson-tab-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
 
 .lesson-tab:active {
@@ -2033,11 +2024,8 @@ html.dark .sim-slider-val {
 }
 
 .lesson-tab.active {
-  background: var(--bg-surface);
   color: var(--text-main);
   font-weight: 600;
-  border-color: var(--border);
-  box-shadow: var(--shadow-sm);
 }
 
 .lesson-tab.active svg {
@@ -2131,9 +2119,10 @@ html.dark .lesson-tab.active .lesson-tab-badge {
 }
 
 .chapter-font-btn {
+  position: relative;
   border: none;
   background: transparent;
-  color: var(--text-body);
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
   padding: 4px 8px;
@@ -2146,14 +2135,13 @@ html.dark .lesson-tab.active .lesson-tab-badge {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .chapter-font-btn:hover:not(:disabled) {
+  .chapter-font-btn:hover:not(:disabled):not(.active) {
     background: var(--bg-subtle);
     color: var(--text-main);
   }
 }
 
 .chapter-font-btn.active {
-  background: var(--bg-subtle);
   color: var(--text-main);
 }
 
@@ -2531,4 +2519,52 @@ html.dark .audio-range {
   color: inherit;
   font-weight: 600;
   text-decoration: underline;
+}
+
+
+/* =====================================================================
+   PRIMITIVAS DE MOTION (SLIDING PILLS, BLUR SWAP E CHEVRON)
+   ===================================================================== */
+.sliding-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.sliding-pill.subtle {
+  background: var(--bg-subtle);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.pill-label {
+  position: relative;
+  z-index: 1;
+}
+
+.blur-swap-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.blur-swap-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-chevron {
+  transition: transform 180ms var(--ease-out);
+  transform: rotate(-90deg);
+}
+
+.nav-chevron.open {
+  transform: rotate(0deg);
 }

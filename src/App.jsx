@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { Menu, Moon, Sun } from 'lucide-react';
 import { getHeaderMeta, getLessonById, TOTAL_QUESTIONS } from './data';
 import { useProgress } from './hooks/useProgress';
@@ -8,6 +9,7 @@ import LessonView from './components/LessonView';
 import SimuladoView from './components/SimuladoView';
 import ConfirmModal from './components/ConfirmModal';
 import Toast from './components/Toast';
+import { BlurSwap, ContentFade } from './components/MotionPrimitives';
 
 export default function App() {
   const {
@@ -134,8 +136,14 @@ export default function App() {
 
   const displayedMetrics = activeSubSubjectMetrics || activeSubjectMetrics;
 
+  const viewKey =
+    state.currentView === 'inicio'
+      ? `inicio-${state.activeSubjectId}-${state.activeSubSubjectId || ''}`
+      : state.currentView;
+
   return (
-    <div className="app-shell">
+    <MotionConfig reducedMotion="user">
+      <div className="app-shell">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -184,7 +192,9 @@ export default function App() {
                 title="Alternar tema Claro/Escuro"
                 aria-label="Alternar tema"
               >
-                {state.theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+                <BlurSwap swapKey={state.theme}>
+                  {state.theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+                </BlurSwap>
               </button>
             </div>
           </div>
@@ -198,51 +208,53 @@ export default function App() {
         </header>
 
         <main className="content-wrap">
-          {state.currentView === 'simulado' ? (
-            <SimuladoView
-              filter={state.simuladoFilter}
-              onFilterChange={setSimuladoFilter}
-              answers={state.answers}
-              onAnswer={answerQuestion}
-              onRetry={retryQuestion}
-              onRequestResetAllAnswers={requestResetSimulado}
-              sketches={sketches}
-              onSaveSketch={saveSketch}
-              penOnlyMode={state.penOnlyMode}
-              onTogglePenOnly={togglePenOnlyMode}
-              theme={state.theme}
-              onNotify={showToast}
-            />
-          ) : currentLesson ? (
-            <LessonView
-              key={currentLesson.id}
-              lesson={currentLesson}
-              isRead={state.readTopics.includes(currentLesson.id)}
-              onToggleRead={handleToggleReadTopic}
-              bridgeDone={state.bridgeDone}
-              onToggleBridgeStep={handleToggleBridgeStep}
-              answers={state.answers}
-              onAnswer={answerQuestion}
-              onRetry={retryQuestion}
-              sketches={sketches}
-              onSaveSketch={saveSketch}
-              penOnlyMode={state.penOnlyMode}
-              onTogglePenOnly={togglePenOnlyMode}
-              theme={state.theme}
-              onNavigate={handleNavigate}
-              onNotify={showToast}
-            />
-          ) : (
-            <DashboardMap
-              metrics={metrics}
-              activeSubjectId={state.activeSubjectId}
-              activeSubSubjectId={state.activeSubSubjectId}
-              onSelectSubject={handleSelectSubject}
-              onSelectSubSubject={handleSelectSubSubject}
-              onNavigate={handleNavigate}
-              onRequestResetAll={requestResetAll}
-            />
-          )}
+          <ContentFade fadeKey={viewKey}>
+            {state.currentView === 'simulado' ? (
+              <SimuladoView
+                filter={state.simuladoFilter}
+                onFilterChange={setSimuladoFilter}
+                answers={state.answers}
+                onAnswer={answerQuestion}
+                onRetry={retryQuestion}
+                onRequestResetAllAnswers={requestResetSimulado}
+                sketches={sketches}
+                onSaveSketch={saveSketch}
+                penOnlyMode={state.penOnlyMode}
+                onTogglePenOnly={togglePenOnlyMode}
+                theme={state.theme}
+                onNotify={showToast}
+              />
+            ) : currentLesson ? (
+              <LessonView
+                key={currentLesson.id}
+                lesson={currentLesson}
+                isRead={state.readTopics.includes(currentLesson.id)}
+                onToggleRead={handleToggleReadTopic}
+                bridgeDone={state.bridgeDone}
+                onToggleBridgeStep={handleToggleBridgeStep}
+                answers={state.answers}
+                onAnswer={answerQuestion}
+                onRetry={retryQuestion}
+                sketches={sketches}
+                onSaveSketch={saveSketch}
+                penOnlyMode={state.penOnlyMode}
+                onTogglePenOnly={togglePenOnlyMode}
+                theme={state.theme}
+                onNavigate={handleNavigate}
+                onNotify={showToast}
+              />
+            ) : (
+              <DashboardMap
+                metrics={metrics}
+                activeSubjectId={state.activeSubjectId}
+                activeSubSubjectId={state.activeSubSubjectId}
+                onSelectSubject={handleSelectSubject}
+                onSelectSubSubject={handleSelectSubSubject}
+                onNavigate={handleNavigate}
+                onRequestResetAll={requestResetAll}
+              />
+            )}
+          </ContentFade>
         </main>
       </div>
 
@@ -256,6 +268,7 @@ export default function App() {
       />
 
       <Toast message={toastMsg} />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
