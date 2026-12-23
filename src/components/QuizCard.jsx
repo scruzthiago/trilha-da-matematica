@@ -72,10 +72,8 @@ export default function QuizCard({
               <div className="hint-box">
                 <div
                   style={{
-                    fontSize: '11.5px',
-                    fontWeight: 800,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
+                    fontSize: '12px',
+                    fontWeight: 600,
                     color: 'var(--amber-text)',
                     marginBottom: '4px',
                   }}

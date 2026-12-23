@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -11,11 +11,20 @@ import {
 } from 'lucide-react';
 
 const FONT_SIZES = [
-  { label: 'P', px: 15 },
-  { label: 'M', px: 16.5 },
-  { label: 'G', px: 18.5 },
-  { label: 'GG', px: 20.5 },
+  { label: 'P', px: 15.5 },
+  { label: 'M', px: 17 },
+  { label: 'G', px: 19 },
+  { label: 'GG', px: 21 },
 ];
+
+function readSavedPref(key, fallback) {
+  try {
+    const val = window.localStorage.getItem(key);
+    return val !== null ? val : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 function SpecialSection({ block }) {
   if (block.kind === 'references') {
@@ -23,8 +32,8 @@ function SpecialSection({ block }) {
       <details className="exp-card chapter-special-details">
         <summary>
           <span>{block.title}</span>
-          <span className="q-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <span>Abrir bibliografia ({block.items.length} linhas)</span>
+          <span className="q-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <span>Bibliografia ({block.items.length})</span>
             <ChevronDown size={14} />
           </span>
         </summary>
@@ -43,7 +52,7 @@ function SpecialSection({ block }) {
     return (
       <div className="chapter-special memory">
         <div className="chapter-special-head">
-          <Quote size={16} />
+          <Quote size={15} />
           <span>{block.title}</span>
         </div>
         <div className="stack-sm" style={{ gap: '8px' }}>
@@ -59,7 +68,7 @@ function SpecialSection({ block }) {
     return (
       <div className="chapter-special hymn">
         <div className="chapter-special-head">
-          <Music size={16} />
+          <Music size={15} />
           <span>{block.title}</span>
         </div>
         <div className="stack-sm" style={{ gap: '8px' }}>
@@ -74,7 +83,7 @@ function SpecialSection({ block }) {
   return (
     <div className={`chapter-special ${block.kind || ''}`}>
       <div className="chapter-special-head">
-        <FileText size={16} />
+        <FileText size={15} />
         <span>{block.title}</span>
       </div>
       <div className="stack-sm" style={{ gap: '10px' }}>
@@ -87,11 +96,27 @@ function SpecialSection({ block }) {
 }
 
 /**
- * BookChapterReader: renders a full book chapter loaded automatically from livro_limpo.md
- * with comfortable reading typography, font-size controls, and clean end-of-chapter blocks.
+ * BookChapterReader: calm long-form chapter reader loaded from livro_limpo.md
+ * with persisted Serif/Sans font choice, comfortable measure (66ch), and font-size controls.
  */
 export default function BookChapterReader({ chapter, onGoToSummary }) {
-  const [fontIdx, setFontIdx] = useState(1);
+  const [fontIdx, setFontIdx] = useState(() => {
+    const saved = Number(readSavedPref('reader_font_idx', '1'));
+    return Number.isInteger(saved) && saved >= 0 && saved < FONT_SIZES.length ? saved : 1;
+  });
+
+  const [fontFamily, setFontFamily] = useState(() =>
+    readSavedPref('reader_font_family', 'serif') === 'sans' ? 'sans' : 'serif'
+  );
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('reader_font_idx', String(fontIdx));
+      window.localStorage.setItem('reader_font_family', fontFamily);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [fontIdx, fontFamily]);
 
   if (!chapter || !chapter.available) {
     return (
@@ -121,41 +146,67 @@ export default function BookChapterReader({ chapter, onGoToSummary }) {
       <div className="chapter-reader-bar">
         <div className="chapter-reader-meta">
           <span className="chapter-meta-chip">
-            <BookOpen size={14} />
+            <BookOpen size={13} />
             <span>{chapter.sourceLabel}</span>
           </span>
           <span className="chapter-meta-chip subtle">
-            <Clock size={14} />
+            <Clock size={13} />
             <span>
-              ~{chapter.readingMinutes} min • {chapter.wordCount.toLocaleString('pt-BR')} palavras
+              ~{chapter.readingMinutes} min · {chapter.wordCount.toLocaleString('pt-BR')} palavras
             </span>
           </span>
         </div>
 
-        <div className="chapter-font-controls" role="group" aria-label="Tamanho da fonte">
-          <button
-            type="button"
-            className="chapter-font-btn"
-            onClick={() => setFontIdx((i) => Math.max(0, i - 1))}
-            disabled={fontIdx === 0}
-            title="Diminuir letra"
-          >
-            A-
-          </button>
-          <span className="chapter-font-label">{currentFont.label}</span>
-          <button
-            type="button"
-            className="chapter-font-btn"
-            onClick={() => setFontIdx((i) => Math.min(FONT_SIZES.length - 1, i + 1))}
-            disabled={fontIdx === FONT_SIZES.length - 1}
-            title="Aumentar letra"
-          >
-            A+
-          </button>
+        <div className="chapter-controls-group">
+          <div className="chapter-font-controls" role="group" aria-label="Tipo de fonte">
+            <button
+              type="button"
+              className={`chapter-font-btn ${fontFamily === 'serif' ? 'active' : ''}`}
+              onClick={() => setFontFamily('serif')}
+              aria-pressed={fontFamily === 'serif'}
+              title="Fonte com serifa (estilo livro)"
+            >
+              Serifa
+            </button>
+            <button
+              type="button"
+              className={`chapter-font-btn ${fontFamily === 'sans' ? 'active' : ''}`}
+              onClick={() => setFontFamily('sans')}
+              aria-pressed={fontFamily === 'sans'}
+              title="Fonte sem serifa"
+            >
+              Sans
+            </button>
+          </div>
+
+          <div className="chapter-font-controls" role="group" aria-label="Tamanho da fonte">
+            <button
+              type="button"
+              className="chapter-font-btn"
+              onClick={() => setFontIdx((i) => Math.max(0, i - 1))}
+              disabled={fontIdx === 0}
+              title="Diminuir letra"
+            >
+              A-
+            </button>
+            <span className="chapter-font-label">{currentFont.label}</span>
+            <button
+              type="button"
+              className="chapter-font-btn"
+              onClick={() => setFontIdx((i) => Math.min(FONT_SIZES.length - 1, i + 1))}
+              disabled={fontIdx === FONT_SIZES.length - 1}
+              title="Aumentar letra"
+            >
+              A+
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="chapter-prose" style={{ fontSize: `${currentFont.px}px` }}>
+      <div
+        className={`chapter-prose font-${fontFamily}`}
+        style={{ fontSize: `${currentFont.px}px` }}
+      >
         {chapter.blocks.map((block, idx) => {
           if (block.type === 'kicker') {
             return (
@@ -202,17 +253,17 @@ export default function BookChapterReader({ chapter, onGoToSummary }) {
       {onGoToSummary && (
         <div className="chapter-cta-row">
           <div>
-            <div style={{ fontWeight: 800, fontSize: '15px', color: 'var(--text-main)' }}>
-              Concluiu a leitura do capítulo na íntegra?
+            <div style={{ fontWeight: 600, fontSize: '14.5px', color: 'var(--text-main)' }}>
+              Concluiu a leitura do capítulo?
             </div>
-            <div style={{ fontSize: '13.5px', color: 'var(--text-muted)' }}>
-              Avance para o resumo explicativo para consolidar os conceitos-chave com clareza.
+            <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Avance para o resumo explicativo para revisar os pontos essenciais.
             </div>
           </div>
           <button type="button" className="btn btn-primary" onClick={onGoToSummary}>
-            <Sparkles size={15} />
-            <span>Ir para o Resumo Explicativo</span>
-            <ArrowRight size={15} />
+            <Sparkles size={14} />
+            <span>Ir para o Resumo</span>
+            <ArrowRight size={14} />
           </button>
         </div>
       )}

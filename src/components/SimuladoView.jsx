@@ -62,16 +62,16 @@ export default function SimuladoView({
     <div className="stack">
       <div className="lesson-header-row" style={{ gap: '12px' }}>
         <div>
-          <span className="section-kicker">Avaliação Interativa • Multi-Matérias</span>
+          <span className="section-kicker">Avaliação Interativa</span>
           <h2 className="page-title">Simulado Geral</h2>
         </div>
 
         <button
           type="button"
-          className="btn btn-danger-outline"
+          className="btn btn-danger-outline btn-sm"
           onClick={onRequestResetAllAnswers}
         >
-          <RotateCcw size={15} />
+          <RotateCcw size={14} />
           <span>Refazer Simulado</span>
         </button>
       </div>
@@ -82,9 +82,8 @@ export default function SimuladoView({
             <label
               htmlFor="simulado-filter"
               style={{
-                fontSize: '12px',
-                fontWeight: 800,
-                textTransform: 'uppercase',
+                fontSize: '12.5px',
+                fontWeight: 500,
                 color: 'var(--text-muted)',
               }}
             >
@@ -136,9 +135,9 @@ export default function SimuladoView({
             </select>
           </div>
 
-          <div style={{ fontSize: '14px', fontWeight: 800 }}>
+          <div className="tabular" style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--text-body)' }}>
             Acertos:{' '}
-            <span style={{ color: 'var(--emerald-solid)' }}>{correct}</span> / {answered}{' '}
+            <span style={{ color: 'var(--emerald-text)' }}>{correct}</span> / {answered}{' '}
             respondidas ({filtered.length} no filtro)
           </div>
         </div>

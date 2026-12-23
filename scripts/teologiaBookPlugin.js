@@ -117,10 +117,20 @@ function splitEmbeddedHeadings(line) {
     '$1\n### $2'
   );
 
-  // Separa cabeçalhos internos do tipo " B. Pressupostos...", " C. Por que...", " D. Uma nota...", " E. Como os cristãos..."
+  // Separa cabeçalhos de seção sem pontuação final que o PDF colou ao parágrafo seguinte
   working = working.replace(
-    /\s+([B-F]\.\s+(?:Pressupostos|Por que|Uma nota|Como os cristãos|O cânon|O foco|A Palavra)[^\n]*)/g,
-    '\n### $1'
+    /(^|\s+)(B\.\s+Pressupostos iniciais deste livro)(?=\s+)/g,
+    '\n### $2\n'
+  );
+  working = working.replace(
+    /(^|\s+)(D\.\s+Uma nota sobre duas objeções ao estudo da teologia sistemática)(?=\s+)/g,
+    '\n### $2\n'
+  );
+
+  // Separa cabeçalhos internos com pontuação final (? ou .) sem engolir o restante da linha
+  working = working.replace(
+    /(^|\s+)([B-F]\.\s+(?:Por que|Como os cristãos|O cânon|O foco|A Palavra)[^.?]*[.?])/g,
+    '\n### $2\n'
   );
 
   // Separa "Referências Estas bibliografias..." quando colado aos termos especiais
@@ -129,10 +139,10 @@ function splitEmbeddedHeadings(line) {
     '\n#### $1\n$2'
   );
 
-  // Separa subitens numerados claros dentro do corpo (ex: " 1. Relação com outras disciplinas.", " 2. Aplicação à vida.")
+  // Separa subitens numerados claros dentro do corpo (início ou meio de linha), parando em "." ou "?"
   working = working.replace(
-    /\s+(\d+\.\s+(?:Relação com|Aplicação à|A teologia sistemática|Quais são as doutrinas|A razão básica|Os benefícios|"Os resultados|"A seleção|Devemos estudar|Decretos de Deus|Palavras de Deus)[^.]*[.?])/g,
-    '\n#### $1\n'
+    /(^|\s+)(\d+\.\s+(?:Relação com|Aplicação à|A teologia sistemática|Quais são as doutrinas|A razão básica|Os benefícios|"Os resultados|"A seleção|Devemos estudar|Decretos de Deus|Palavras de Deus)[^.?]*[.?]"?)/g,
+    '\n#### $2\n'
   );
 
   return working.split('\n').map((s) => s.trim()).filter(Boolean);
@@ -182,15 +192,23 @@ function parseChapterLines(rawLines, meta) {
   for (const line of expanded) {
     const mdHeading = line.match(/^(#{1,6})\s+(.+)$/);
     if (mdHeading) {
-      const level = mdHeading[1].length;
+      let level = mdHeading[1].length;
       const text = mdHeading[2].trim();
       const specialKind = normalizeSectionKind(text);
       if (specialKind) {
         currentSpecial = { kind: specialKind, title: formatSpecialTitle(specialKind), items: [] };
         blocks.push({ type: 'special', ...currentSpecial });
+      } else if (text.length > 150) {
+        // Proteção contra linhas longas coladas virarem título inteiro em negrito
+        currentSpecial = null;
+        for (const p of splitLongParagraph(text)) {
+          blocks.push({ type: 'paragraph', text: p });
+        }
       } else {
         // Ignora cabeçalhos de parte redundantes no topo se vierem antes do título do capítulo
         if (blocks.length === 0 && /^Parte$/i.test(text)) continue;
+        // Normaliza seções principais com letra (A., B., C. ...) para nível 3 uniforme
+        if (/^[A-F]\.\s+/.test(text)) level = 3;
         currentSpecial = null;
         blocks.push({ type: 'heading', level, text });
       }
@@ -215,13 +233,24 @@ function parseChapterLines(rawLines, meta) {
       const cleaned = line
         .replace(/^"A"\)\./, 'A. ')
         .replace(/^"B"\./, 'B. ')
-        .replace(/"/g, '');
+        .replace(/",\s*/g, ' ')
+        .replace(/"/g, '')
+        .replace(/\s{2,}/g, ' ');
       blocks.push({ type: 'heading', level: 3, text: cleaned.trim() });
       continue;
     }
 
     if (currentSpecial) {
-      currentSpecial.items.push(line);
+      if (currentSpecial.kind === 'application') {
+        const parts = line
+          .replace(/\s+(?=\d+\.\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/g, '\n')
+          .split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        currentSpecial.items.push(...parts);
+      } else {
+        currentSpecial.items.push(line);
+      }
       continue;
     }
 

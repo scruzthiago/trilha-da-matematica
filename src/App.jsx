@@ -51,7 +51,7 @@ export default function App() {
   const handleNavigate = useCallback(
     (viewId) => {
       navigateTo(viewId);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [navigateTo]
   );
@@ -59,7 +59,7 @@ export default function App() {
   const handleSelectSubject = useCallback(
     (subjectId) => {
       selectSubject(subjectId);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [selectSubject]
   );
@@ -67,7 +67,7 @@ export default function App() {
   const handleSelectSubSubject = useCallback(
     (subSubjectId) => {
       selectSubSubject(subSubjectId);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [selectSubSubject]
   );

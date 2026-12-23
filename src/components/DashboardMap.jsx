@@ -5,45 +5,22 @@ import {
   BookMarked,
   BookOpen,
   ClipboardCheck,
-  Layers,
-  PlusCircle,
   RotateCcw,
   Sigma,
   Sparkles,
 } from 'lucide-react';
 import MathText from './MathText';
 
-const COLOR_TEXT_MAP = {
-  emerald: 'var(--emerald-text)',
-  amber: 'var(--amber-text)',
-  brand: 'var(--brand-600)',
-  accent: 'var(--accent)',
-  rose: 'var(--rose-text)',
-  violet: 'var(--violet-text)',
-  teal: 'var(--teal-text)',
-  sky: 'var(--sky-text)',
-};
-
-const COLOR_BG_MAP = {
-  brand: 'var(--brand-50)',
-  rose: 'var(--rose-bg)',
-  amber: 'var(--amber-bg)',
-  emerald: 'var(--emerald-bg)',
-  violet: 'var(--violet-bg)',
-  teal: 'var(--teal-bg)',
-  sky: 'var(--sky-bg)',
-};
-
-function SubjectIcon({ icon, size = 18 }) {
+function SubjectIcon({ icon, size = 17 }) {
   if (icon === 'atom') return <Atom size={size} />;
   if (icon === 'book') return <BookOpen size={size} />;
   return <Sigma size={size} />;
 }
 
 /**
- * DashboardMap: Multi-Subject Hub Shelf (Matemática, Física, Teologia)
- * + optional Sub-Subjects Shelf (e.g., inside Teologia -> Teologia Sistemática)
- * + active subject/sub-subject hero, KPI summary, and individual block progress bars.
+ * DashboardMap: clean, calm reading-first hub with subject switcher,
+ * optional sub-subject selector, editorial overview card, unified metric strip,
+ * and organized block/part grid.
  */
 export default function DashboardMap({
   metrics,
@@ -56,7 +33,8 @@ export default function DashboardMap({
 }) {
   const activeSubject =
     metrics.subjects.find((s) => s.id === activeSubjectId) || metrics.subjects[0];
-  const hasSubSubjects = Array.isArray(activeSubject.subSubjects) && activeSubject.subSubjects.length > 0;
+  const hasSubSubjects =
+    Array.isArray(activeSubject.subSubjects) && activeSubject.subSubjects.length > 0;
   const activeSubSubject = hasSubSubjects
     ? activeSubject.subSubjects.find((sub) => sub.id === activeSubSubjectId) ||
       activeSubject.subSubjects[0]
@@ -65,23 +43,19 @@ export default function DashboardMap({
   const focusScope = activeSubSubject || activeSubject;
   const isTeologia = activeSubject.id === 'teologia';
   const unitLabel = isTeologia ? 'Capítulos' : 'Aulas';
-  const unitLabelLower = isTeologia ? 'capítulos' : 'aulas';
   const blockLabelSingular = isTeologia ? 'Parte' : 'Bloco';
   const blockLabelPlural = isTeologia ? 'Partes' : 'Blocos';
 
   return (
     <div className="stack">
-      {/* Estante Multi-Matérias */}
-      <div className="stack-sm">
+      {/* Estante de Cadernos */}
+      <section className="stack-sm" aria-label="Cadernos de estudo">
         <div className="lesson-header-row">
-          <div>
-            <span className="section-kicker">Super App de Estudos • Hub Multi-Matérias</span>
-            <h2 className="page-title" style={{ fontSize: '23px' }}>
-              Meus Cadernos de Estudo
-            </h2>
-          </div>
+          <h2 className="page-title" style={{ fontSize: '21px' }}>
+            Cadernos de Estudo
+          </h2>
           <span className="progress-pill">
-            Global: <strong>{metrics.globalPercent}%</strong>
+            Progresso geral: <strong>{metrics.globalPercent}%</strong>
           </span>
         </div>
 
@@ -105,33 +79,24 @@ export default function DashboardMap({
                     gap: '8px',
                   }}
                 >
-                  <span
-                    className="subject-icon-badge"
-                    style={{
-                      background: COLOR_BG_MAP[subj.color] || 'var(--brand-50)',
-                      color: COLOR_TEXT_MAP[subj.color] || 'var(--brand-600)',
-                    }}
-                  >
-                    <SubjectIcon icon={subj.icon} size={19} />
+                  <span className="subject-icon-badge">
+                    <SubjectIcon icon={subj.icon} size={17} />
                   </span>
                   <span
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 800,
-                      color: COLOR_TEXT_MAP[subj.color] || 'var(--brand-600)',
-                    }}
+                    className={`tabular ${isActive ? 'text-brand' : 'text-muted'}`}
+                    style={{ fontSize: '12px', fontWeight: 600 }}
                   >
-                    {subj.totalLessons > 0 ? `${subj.percent}%` : 'Novo'}
+                    {subj.totalLessons > 0 ? `${subj.percent}%` : 'Em breve'}
                   </span>
                 </div>
 
                 <div>
-                  <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-main)' }}>
+                  <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-main)' }}>
                     {subj.name}
                   </div>
-                  <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                     {subjHasSubs
-                      ? `${subj.subSubjects.length} ${subj.subSubjects.length === 1 ? 'matéria' : 'matérias'} • ${subj.tagline}`
+                      ? `${subj.subSubjects.length} ${subj.subSubjects.length === 1 ? 'disciplina' : 'disciplinas'} · ${subj.tagline}`
                       : subj.tagline}
                   </div>
                 </div>
@@ -140,34 +105,26 @@ export default function DashboardMap({
                   <span>
                     {subj.totalLessons > 0
                       ? `${subj.readCount}/${subj.totalLessons} ${subjUnit}`
-                      : 'Aguardando 1º material'}
+                      : 'Sem material ainda'}
                   </span>
                   {subj.totalQuestions > 0 && <span>{subj.totalQuestions} Q</span>}
                 </div>
 
                 <div className="progress-track">
-                  <div
-                    className={`progress-fill ${subj.color}`}
-                    style={{ width: `${subj.percent}%` }}
-                  />
+                  <div className="progress-fill" style={{ width: `${subj.percent}%` }} />
                 </div>
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
-      {/* Estante de Submatérias (quando a matéria mãe possui subdisciplinas, ex: Teologia) */}
+      {/* Disciplinas dentro da Matéria (ex: Teologia -> Teologia Sistemática) */}
       {hasSubSubjects && (
-        <div className="stack-sm">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Layers size={16} style={{ color: 'var(--amber-text)' }} />
-            <span className="section-kicker" style={{ marginBottom: 0, color: 'var(--amber-text)' }}>
-              Matérias dentro de {activeSubject.name}
-            </span>
-          </div>
+        <section className="stack-sm" aria-label={`Disciplinas em ${activeSubject.name}`}>
+          <h3 className="section-heading">Disciplinas em {activeSubject.name}</h3>
 
-          <div className="grid-2">
+          <div className={activeSubject.subSubjects.length > 1 ? 'grid-2' : 'stack-sm'}>
             {activeSubject.subSubjects.map((sub) => {
               const isSubActive = activeSubSubject?.id === sub.id;
               return (
@@ -177,34 +134,21 @@ export default function DashboardMap({
                   className={`subsubject-card ${isSubActive ? 'active' : ''}`}
                   onClick={() => onSelectSubSubject(sub.id)}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '8px',
-                    }}
-                  >
+                  <div className="lesson-header-row">
                     <span className="subsubject-badge">
-                      <BookMarked size={14} />
+                      <BookMarked size={13} />
                       <span>{sub.author ? `Base: ${sub.author}` : 'Disciplina'}</span>
                     </span>
-                    <span
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: 800,
-                        color: COLOR_TEXT_MAP[sub.color] || 'var(--amber-text)',
-                      }}
-                    >
+                    <span className="tabular text-brand" style={{ fontSize: '12px', fontWeight: 600 }}>
                       {sub.percent}%
                     </span>
                   </div>
 
                   <div>
-                    <div style={{ fontSize: '16.5px', fontWeight: 800, color: 'var(--text-main)' }}>
+                    <div style={{ fontSize: '15.5px', fontWeight: 600, color: 'var(--text-main)' }}>
                       {sub.name}
                     </div>
-                    <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
                       {sub.tagline}
                     </div>
                   </div>
@@ -213,157 +157,133 @@ export default function DashboardMap({
                     <span>
                       {sub.readCount}/{sub.totalLessons} capítulos
                     </span>
-                    <span>{sub.totalQuestions} questões complexas</span>
+                    <span>{sub.totalQuestions} questões</span>
                   </div>
 
                   <div className="progress-track">
-                    <div
-                      className={`progress-fill ${sub.color || 'amber'}`}
-                      style={{ width: `${sub.percent}%` }}
-                    />
+                    <div className="progress-fill" style={{ width: `${sub.percent}%` }} />
                   </div>
                 </button>
               );
             })}
-
-            <div className="subsubject-card future" aria-label="Espaço reservado para novas matérias de Teologia">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)' }}>
-                <PlusCircle size={16} />
-                <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Próximas Matérias de {activeSubject.name}
-                </span>
-              </div>
-              <div style={{ fontSize: '13.5px', color: 'var(--text-muted)', lineHeight: 1.55 }}>
-                A estrutura de <strong>{activeSubject.name}</strong> já está pronta para receber
-                outras disciplinas (como <em>Teologia Bíblica</em>, <em>Hermenêutica</em>,{' '}
-                <em>História da Igreja</em> ou <em>Apologética</em>) sem alterar seu progresso.
-              </div>
-            </div>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Hero da Matéria / Submatéria Selecionada */}
-      <div className="hero">
-        <span className="hero-badge">
-          {activeSubSubject
-            ? `${activeSubject.name} • ${activeSubSubject.name}`
-            : `Caderno de ${activeSubject.name}`}{' '}
-          • {focusScope.blocks.length}{' '}
-          {focusScope.blocks.length === 1 ? blockLabelSingular : blockLabelPlural} •{' '}
-          {focusScope.totalLessons} {unitLabel} • {focusScope.totalQuestions} Questões
-        </span>
+      {/* Cabeçalho Editorial da Matéria Ativa */}
+      <section className="hero" aria-label="Resumo do caderno ativo">
+        <div className="hero-meta">
+          <span>
+            {activeSubSubject
+              ? `${activeSubject.name} · ${activeSubSubject.name}`
+              : activeSubject.name}
+          </span>
+          <span>·</span>
+          <span>
+            {focusScope.blocks.length}{' '}
+            {focusScope.blocks.length === 1 ? blockLabelSingular : blockLabelPlural}
+          </span>
+          <span>·</span>
+          <span>
+            {focusScope.totalLessons} {unitLabel}
+          </span>
+          <span>·</span>
+          <span>{focusScope.totalQuestions} Questões</span>
+        </div>
+
         <h2>
           {focusScope.name} — {focusScope.tagline}
         </h2>
         <p>{focusScope.description}</p>
+
         <div className="hero-actions">
           {focusScope.firstLessonId && (
             <button
               type="button"
-              className="btn btn-white"
+              className="btn btn-primary"
               onClick={() => onNavigate(focusScope.firstLessonId)}
             >
-              <span>Começar {focusScope.name}</span>
-              <ArrowRight size={16} />
+              <span>{focusScope.readCount > 0 ? 'Continuar estudo' : `Começar ${focusScope.name}`}</span>
+              <ArrowRight size={15} />
             </button>
           )}
           <button
             type="button"
-            className="btn btn-glass"
+            className="btn btn-secondary"
             onClick={() => onNavigate('simulado')}
           >
-            <ClipboardCheck size={16} />
-            <span>Simulado Geral ({metrics.totalQuestions} Q)</span>
+            <ClipboardCheck size={15} />
+            <span>Simulado Geral ({metrics.totalQuestions})</span>
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* KPIs do Escopo Ativo */}
-      <div className="grid-4">
-        <div className="card">
-          <div className="kpi-label">
-            {unitLabel} ({focusScope.shortName || focusScope.name})
-          </div>
+      {/* Barra Unificada de Métricas */}
+      <section className="kpi-strip" aria-label="Indicadores de progresso">
+        <div className="kpi-cell">
+          <div className="kpi-label">{isTeologia ? 'Capítulos lidos' : 'Aulas lidas'}</div>
           <div className="kpi-value">
             {focusScope.readCount}
             <span className="kpi-sub">/ {focusScope.totalLessons}</span>
           </div>
         </div>
-        <div className="card">
-          <div className="kpi-label">Questões Feitas</div>
+        <div className="kpi-cell">
+          <div className="kpi-label">Questões feitas</div>
           <div className="kpi-value">
             {focusScope.answeredCount}
             <span className="kpi-sub">/ {focusScope.totalQuestions}</span>
           </div>
         </div>
-        <div className="card">
-          <div className="kpi-label">Taxa de Acerto</div>
-          <div className="kpi-value" style={{ color: 'var(--emerald-solid)' }}>
-            {focusScope.accuracy}%
-          </div>
+        <div className="kpi-cell">
+          <div className="kpi-label">Taxa de acerto</div>
+          <div className="kpi-value">{focusScope.accuracy}%</div>
         </div>
-        <div className="card">
-          <div className="kpi-label">Progresso Geral</div>
-          <div className="kpi-value" style={{ color: 'var(--accent)' }}>
-            {metrics.globalPercent}%
-          </div>
+        <div className="kpi-cell">
+          <div className="kpi-label">Progresso geral</div>
+          <div className="kpi-value">{metrics.globalPercent}%</div>
         </div>
-      </div>
+      </section>
 
-      {/* Blocos/Partes da Matéria Ativa ou Estado Vazio */}
+      {/* Blocos / Partes da Matéria Ativa */}
       {focusScope.blocks.length === 0 ? (
         <div className="empty-subject-card">
-          <span
-            className="subject-icon-badge"
-            style={{
-              width: '48px',
-              height: '48px',
-              background: 'var(--amber-bg)',
-              color: 'var(--amber-text)',
-            }}
-          >
-            <Sparkles size={24} />
+          <span className="subject-icon-badge" style={{ width: '42px', height: '42px' }}>
+            <Sparkles size={20} />
           </span>
-          <h3 style={{ fontSize: '19px', fontWeight: 800 }}>
-            Caderno de {focusScope.name} pronto para começar!
-          </h3>
-          <p style={{ fontSize: '14.5px', maxWidth: '520px', color: 'var(--text-muted)' }}>
-            Toda a estrutura de blocos, leitura organizada, resumos explicativos e questões
-            comentadas já está preparada.
+          <h3 className="section-heading">Caderno de {focusScope.name} pronto para começar</h3>
+          <p style={{ fontSize: '14px', maxWidth: '48ch', color: 'var(--text-muted)' }}>
+            A estrutura de blocos, leitura organizada, resumos explicativos e questões comentadas
+            já está preparada para receber o primeiro material.
           </p>
         </div>
       ) : (
-        <div className="stack-sm">
-          <h3 style={{ fontSize: '19px', fontWeight: 800 }}>
-            {isTeologia
-              ? `Estrutura de ${focusScope.name} (${focusScope.blocks.length} ${
-                  focusScope.blocks.length === 1 ? blockLabelSingular : blockLabelPlural
-                })`
-              : `Mapa de Diagnóstico: ${focusScope.name} (${focusScope.blocks.length} ${
-                  focusScope.blocks.length === 1 ? 'Bloco' : 'Blocos'
-                })`}
-          </h3>
-          <p style={{ fontSize: '14.5px' }}>
-            {isTeologia
-              ? 'Clique em qualquer parte abaixo para abrir os capítulos. Cada capítulo traz o texto na íntegra, um resumo explicativo didático e 3 perguntas complexas com dica e gabarito comentado.'
-              : 'Clique em qualquer bloco abaixo para começar ou continuar seus estudos. Cada aula possui gancho real, explicação clara com exemplos, Teste de Intuição e 2 questões com dica e rascunho para caneta.'}
-          </p>
+        <section className="stack-sm" aria-label="Lista de blocos">
+          <div>
+            <h3 className="section-heading">
+              {isTeologia
+                ? `Partes de ${focusScope.name}`
+                : `Trilha de ${focusScope.name} (${focusScope.blocks.length} ${
+                    focusScope.blocks.length === 1 ? 'bloco' : 'blocos'
+                  })`}
+            </h3>
+            <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginTop: '4px', maxWidth: '64ch' }}>
+              {isTeologia
+                ? 'Selecione uma parte para acessar os capítulos com texto integral, resumo didático e perguntas comentadas.'
+                : 'Selecione um bloco para iniciar ou retomar a leitura das aulas, exemplos e questões com rascunho.'}
+            </p>
+          </div>
 
-          <div className="grid-2" style={{ marginTop: '6px' }}>
+          <div className="grid-2" style={{ marginTop: '4px' }}>
             {focusScope.blocks.map((block) => (
               <button
                 key={block.id}
                 type="button"
-                className={`block-card ${block.color === 'accent' ? 'accent-highlight' : ''}`}
+                className="block-card"
                 onClick={() => onNavigate(block.firstLessonId)}
               >
-                <div
-                  className="block-card-head"
-                  style={{ color: COLOR_TEXT_MAP[block.color] || 'var(--brand-600)' }}
-                >
+                <div className="block-card-head">
                   <span>{block.rangeLabel}</span>
-                  <span>{block.percent}%</span>
+                  <span className="block-card-pct">{block.percent}%</span>
                 </div>
 
                 <div className="block-card-title">{block.title}</div>
@@ -375,30 +295,28 @@ export default function DashboardMap({
                   </span>
                   <span>
                     Questões: {block.answeredCount}/{block.totalQuestions}
-                    {block.answeredCount > 0 ? ` (${block.correctCount}✓)` : ''}
+                    {block.answeredCount > 0 ? ` (${block.correctCount} acertos)` : ''}
                   </span>
                 </div>
 
-                <div className="progress-track md">
-                  <div
-                    className={`progress-fill ${block.color}`}
-                    style={{ width: `${block.percent}%` }}
-                  />
+                <div className="progress-track">
+                  <div className="progress-fill" style={{ width: `${block.percent}%` }} />
                 </div>
               </button>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      <div style={{ textAlign: 'right' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '4px' }}>
         <button
           type="button"
-          className="btn btn-danger-outline btn-sm"
+          className="btn btn-ghost btn-sm"
           onClick={onRequestResetAll}
+          style={{ color: 'var(--text-muted)' }}
         >
-          <RotateCcw size={14} />
-          <span>Resetar todo o progresso salvo</span>
+          <RotateCcw size={13} />
+          <span>Resetar progresso</span>
         </button>
       </div>
     </div>

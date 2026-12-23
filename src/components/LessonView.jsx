@@ -23,22 +23,12 @@ function IntuitionCheckCard({ section }) {
 
   return (
     <div className="intuition-card stack-sm">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <BrainCircuit size={19} style={{ color: 'var(--emerald-text)', flexShrink: 0 }} />
-        <span
-          style={{
-            fontSize: '12px',
-            fontWeight: 800,
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            color: 'var(--emerald-text)',
-          }}
-        >
-          {section.kicker || 'Teste de Intuição — Pense Comigo Antes dos Exercícios'}
-        </span>
+      <div className="intuition-head">
+        <BrainCircuit size={16} style={{ flexShrink: 0 }} />
+        <span>{section.kicker || 'Teste de Intuição — Pense antes dos exercícios'}</span>
       </div>
 
-      <h3 className="lesson-card-title" style={{ fontSize: '16.5px' }}>
+      <h3 className="lesson-card-title" style={{ fontSize: '16px' }}>
         <MathText text={section.question} />
       </h3>
 
@@ -46,7 +36,7 @@ function IntuitionCheckCard({ section }) {
         <MathText
           text={section.nudge}
           as="p"
-          style={{ fontSize: '13.8px', color: 'var(--text-muted)' }}
+          style={{ fontSize: '14px', color: 'var(--text-muted)' }}
         />
       )}
 
@@ -57,7 +47,7 @@ function IntuitionCheckCard({ section }) {
           onClick={() => setRevealed((v) => !v)}
           aria-expanded={revealed}
         >
-          <span>{revealed ? 'Ocultar resposta do professor' : 'Conferir meu raciocínio'}</span>
+          <span>{revealed ? 'Ocultar resposta' : 'Conferir raciocínio'}</span>
         </button>
       </div>
 
@@ -71,11 +61,8 @@ function IntuitionCheckCard({ section }) {
 }
 
 function getTitleColorClass(color) {
-  if (color === 'brand') return 'text-brand';
-  if (color === 'emerald') return 'text-emerald';
-  if (color === 'amber') return 'text-amber';
   if (color === 'rose') return 'text-rose';
-  if (color === 'accent') return 'text-accent';
+  if (color === 'emerald') return 'text-emerald';
   return '';
 }
 
@@ -294,9 +281,7 @@ function SectionRenderer({ section, bridgeDone, onToggleBridgeStep }) {
             <div
               style={{
                 fontSize: '12px',
-                fontWeight: 800,
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
+                fontWeight: 600,
                 color: section.variant === 'amber' ? 'var(--amber-text)' : 'var(--brand-600)',
               }}
             >
@@ -305,10 +290,7 @@ function SectionRenderer({ section, bridgeDone, onToggleBridgeStep }) {
           )}
 
           {section.title && (
-            <h3
-              className="lesson-card-title"
-              style={section.variant === 'amber' ? { color: 'var(--amber-text)' } : undefined}
-            >
+            <h3 className="lesson-card-title">
               <MathText text={section.title} />
             </h3>
           )}
@@ -560,13 +542,13 @@ function SectionRenderer({ section, bridgeDone, onToggleBridgeStep }) {
                     onClick={() => onToggleBridgeStep(step.id)}
                     aria-label={isDone ? `Desmarcar ${step.title}` : `Marcar ${step.title}`}
                   >
-                    {isDone && <Check size={16} strokeWidth={3} />}
+                    {isDone && <Check size={14} strokeWidth={3} />}
                   </button>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--amber-text)' }}>
+                    <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-muted)' }}>
                       {step.number}
                     </div>
-                    <div style={{ fontWeight: 800, fontSize: '15px', color: 'var(--text-main)' }}>
+                    <div style={{ fontWeight: 600, fontSize: '15px', color: 'var(--text-main)' }}>
                       {step.title}
                     </div>
                     <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -590,19 +572,9 @@ function SectionRenderer({ section, bridgeDone, onToggleBridgeStep }) {
     case 'storyHook':
       return (
         <div className="story-hook stack-sm">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Compass size={17} className="text-brand" style={{ flexShrink: 0 }} />
-            <span
-              style={{
-                fontSize: '11.5px',
-                fontWeight: 800,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                color: 'var(--brand-600)',
-              }}
-            >
-              {section.kicker || 'O Problema Real — Por que isso existe?'}
-            </span>
+          <div className="story-hook-head">
+            <Compass size={15} style={{ flexShrink: 0 }} />
+            <span>{section.kicker || 'O Problema Real — Por que isso existe?'}</span>
           </div>
           {section.title && (
             <h3 className="lesson-card-title">
@@ -686,40 +658,22 @@ export default function LessonView({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const kickerStyle =
-    lesson.kickerColor === 'amber'
-      ? { color: 'var(--amber-text)' }
-      : lesson.kickerColor === 'accent'
-        ? { color: 'var(--accent)' }
-        : lesson.kickerColor === 'rose'
-          ? { color: 'var(--rose-text)' }
-          : lesson.kickerColor === 'violet'
-            ? { color: 'var(--violet-text)' }
-            : lesson.kickerColor === 'emerald'
-              ? { color: 'var(--emerald-text)' }
-              : lesson.kickerColor === 'teal'
-                ? { color: 'var(--teal-text)' }
-                : lesson.kickerColor === 'sky'
-                  ? { color: 'var(--sky-text)' }
-                  : undefined;
-
   const renderQuizSection = () => (
     <section className={hasTabs ? 'stack-sm' : 'practice-section'}>
       <div>
-        <h3 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '4px' }}>
-          {isTeologia ? 'Perguntas Complexas de Verificação' : 'Pratique Agora'}
+        <h3 className="section-heading" style={{ fontSize: '19px', marginBottom: '4px' }}>
+          {isTeologia ? 'Perguntas de Verificação' : 'Pratique Agora'}
         </h3>
-        <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '18px' }}>
+        <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '16px', maxWidth: '64ch' }}>
           {isTeologia ? (
             <>
-              Resolva os cenários abaixo para testar se você realmente dominou os conceitos deste
-              capítulo. Se travar, use a <strong>dica do professor</strong> antes de marcar sua
-              resposta.
+              Resolva os cenários abaixo para testar o domínio dos conceitos deste capítulo. Se
+              precisar, abra a <strong>dica</strong> antes de marcar sua resposta.
             </>
           ) : (
             <>
-              Use o botão <strong>Abrir Rascunho</strong> para fazer suas contas com a caneta e
-              responda para ver a explicação passo a passo.
+              Use <strong>Abrir Rascunho</strong> para fazer suas contas com a caneta e confira a
+              explicação passo a passo.
             </>
           )}
         </p>
@@ -748,9 +702,7 @@ export default function LessonView({
   return (
     <article className="stack">
       <div>
-        <span className="section-kicker" style={kickerStyle}>
-          {lesson.kicker}
-        </span>
+        <span className="section-kicker">{lesson.kicker}</span>
         <h2 className="page-title">{lesson.title}</h2>
         {lesson.subtitle && (
           <MathText
@@ -821,12 +773,11 @@ export default function LessonView({
               {questions.length > 0 && (
                 <div className="chapter-cta-row">
                   <div>
-                    <div style={{ fontWeight: 800, fontSize: '15px', color: 'var(--text-main)' }}>
-                      Pronto para testar se você realmente aprendeu?
+                    <div style={{ fontWeight: 600, fontSize: '14.5px', color: 'var(--text-main)' }}>
+                      Pronto para testar seu entendimento?
                     </div>
-                    <div style={{ fontSize: '13.5px', color: 'var(--text-muted)' }}>
-                      Encare as {questions.length} perguntas complexas deste capítulo para validar
-                      seu entendimento.
+                    <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      Resolva as {questions.length} perguntas deste capítulo para fixar os conceitos.
                     </div>
                   </div>
                   <button
@@ -834,9 +785,9 @@ export default function LessonView({
                     className="btn btn-primary"
                     onClick={() => switchTab('quiz')}
                   >
-                    <ClipboardCheck size={15} />
+                    <ClipboardCheck size={14} />
                     <span>Ir para as Perguntas ({questions.length})</span>
-                    <ArrowRight size={15} />
+                    <ArrowRight size={14} />
                   </button>
                 </div>
               )}

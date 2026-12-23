@@ -1,132 +1,177 @@
 /* =====================================================================
-   DESIGN TOKENS (MODO CLARO E ESCURO)
+   DESIGN TOKENS — CALM EDITORIAL STUDY SYSTEM (OKLCH · LIGHT & DARK)
+   Restrained strategy: 90%+ quiet neutrals, 1 scholarly accent (<=10%),
+   desaturated semantic colors strictly for meaning (feedback/status).
    ===================================================================== */
 :root {
-  --bg-page: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-hover: #e2e8f0;
-  --text-main: #0f172a;
-  --text-body: #334155;
-  --text-muted: #64748b;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  color-scheme: light;
+  /* Tipografia */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, Cambria, 'Times New Roman', serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --brand-50: #eef2ff;
-  --brand-100: #e0e7ff;
-  --brand-500: #6366f1;
-  --brand-600: #4f46e5;
-  --brand-700: #4338ca;
-  --accent: #0891b2;
-  --accent-bg: rgba(8, 145, 178, 0.1);
-  --accent-border: rgba(8, 145, 178, 0.35);
+  /* Curvas de movimento (Emil Kowalski Design Engineering) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --emerald-bg: #ecfdf5;
-  --emerald-border: #6ee7b7;
-  --emerald-text: #047857;
-  --emerald-solid: #10b981;
+  /* Superfícies neutras de baixo cansaço visual (Light) */
+  --bg-page: oklch(0.966 0.003 250);
+  --bg-sidebar: oklch(0.978 0.003 250);
+  --bg-surface: oklch(0.994 0.0015 250);
+  --bg-subtle: oklch(0.948 0.004 250);
+  --bg-hover: oklch(0.922 0.005 250);
 
-  --rose-bg: #fff1f2;
-  --rose-border: #fda4af;
-  --rose-text: #be123c;
-  --rose-solid: #e11d48;
+  /* Hierarquia tipográfica com alto conforto de contraste (>= 4.5:1) */
+  --text-main: oklch(0.205 0.012 255);
+  --text-body: oklch(0.315 0.010 255);
+  --text-muted: oklch(0.495 0.010 255);
 
-  --amber-bg: #fffbeb;
-  --amber-border: #fcd34d;
-  --amber-text: #b45309;
-  --amber-solid: #f59e0b;
+  /* Bordas finas (hairlines) */
+  --border: oklch(0.895 0.005 250);
+  --border-strong: oklch(0.825 0.007 250);
 
-  --violet-bg: #f5f3ff;
-  --violet-border: #c4b5fd;
-  --violet-text: #6d28d9;
-  --violet-solid: #8b5cf6;
+  /* Acento único: Azul-ardósia editorial (Prussian Ink) */
+  --brand-50: oklch(0.952 0.016 255);
+  --brand-100: oklch(0.895 0.030 255);
+  --brand-500: oklch(0.505 0.095 255);
+  --brand-600: oklch(0.445 0.095 255);
+  --brand-700: oklch(0.385 0.090 255);
 
-  --teal-bg: #f0fdfa;
-  --teal-border: #5eead4;
-  --teal-text: #0f766e;
-  --teal-solid: #14b8a6;
+  /* Aliases harmonizados (eliminam o excesso de cores arco-íris) */
+  --accent: var(--brand-600);
+  --accent-bg: var(--brand-50);
+  --accent-border: var(--brand-100);
 
-  --sky-bg: #f0f9ff;
-  --sky-border: #7dd3fc;
-  --sky-text: #0369a1;
-  --sky-solid: #0284c7;
+  /* Semânticos contidos (apenas para acerto, erro, atenção/dica) */
+  --emerald-bg: oklch(0.962 0.018 155);
+  --emerald-border: oklch(0.845 0.055 155);
+  --emerald-text: oklch(0.395 0.085 155);
+  --emerald-solid: oklch(0.495 0.095 155);
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+  --rose-bg: oklch(0.966 0.016 18);
+  --rose-border: oklch(0.855 0.058 18);
+  --rose-text: oklch(0.455 0.125 18);
+  --rose-solid: oklch(0.535 0.135 18);
 
-  --grid-bg: #ffffff;
-  --grid-line: rgba(99, 102, 241, 0.13);
-  --sim-axis: #334155;
-  --sim-grid: rgba(148, 163, 184, 0.25);
-  --sim-curve: #4f46e5;
-  --sim-root: #10b981;
-  --sim-vertex: #e11d48;
-  --sim-intercept: #f59e0b;
+  --amber-bg: oklch(0.968 0.016 78);
+  --amber-border: oklch(0.865 0.048 75);
+  --amber-text: oklch(0.445 0.082 68);
+  --amber-solid: oklch(0.565 0.090 70);
 
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
+  /* Tokens legados suavizados para manter coesão silenciosa */
+  --violet-bg: var(--bg-subtle);
+  --violet-border: var(--border);
+  --violet-text: var(--text-muted);
+  --violet-solid: var(--brand-600);
+
+  --teal-bg: var(--bg-subtle);
+  --teal-border: var(--border);
+  --teal-text: var(--text-muted);
+  --teal-solid: var(--brand-600);
+
+  --sky-bg: var(--brand-50);
+  --sky-border: var(--brand-100);
+  --sky-text: var(--brand-600);
+  --sky-solid: var(--brand-600);
+
+  /* Elevações contidas (usadas apenas em overlays/elementos flutuantes) */
+  --shadow-sm: 0 1px 2px oklch(0.2 0.01 255 / 0.04);
+  --shadow-md: 0 4px 12px oklch(0.2 0.01 255 / 0.07);
+  --shadow-lg: 0 12px 28px oklch(0.15 0.01 255 / 0.14);
+
+  /* Rascunho e Simuladores matemáticos */
+  --grid-bg: oklch(0.996 0.001 250);
+  --grid-line: oklch(0.50 0.03 255 / 0.11);
+  --sim-axis: oklch(0.36 0.012 255);
+  --sim-grid: oklch(0.55 0.01 255 / 0.18);
+  --sim-curve: oklch(0.45 0.10 255);
+  --sim-root: oklch(0.49 0.10 155);
+  --sim-vertex: oklch(0.53 0.13 18);
+  --sim-intercept: oklch(0.56 0.10 70);
+
+  /* Raios contidos (sem bolhas exageradas) */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+
+  /* Z-index semântico */
+  --z-sticky: 30;
+  --z-drawer-backdrop: 40;
+  --z-drawer: 50;
+  --z-modal: 60;
+  --z-toast: 70;
 }
 
+/* Modo Escuro: Grafite fosco de leitura noturna (sem preto absoluto ofuscante) */
 html.dark {
-  --bg-page: #020617;
-  --bg-surface: #0f172a;
-  --bg-subtle: #1e293b;
-  --bg-hover: #334155;
-  --text-main: #f8fafc;
-  --text-body: #cbd5e1;
-  --text-muted: #94a3b8;
-  --border: #1e293b;
-  --border-strong: #334155;
+  color-scheme: dark;
+  --bg-page: oklch(0.168 0.007 255);
+  --bg-sidebar: oklch(0.186 0.007 255);
+  --bg-surface: oklch(0.208 0.008 255);
+  --bg-subtle: oklch(0.246 0.009 255);
+  --bg-hover: oklch(0.285 0.010 255);
 
-  --brand-50: rgba(79, 70, 229, 0.18);
-  --brand-100: rgba(79, 70, 229, 0.3);
-  --brand-500: #818cf8;
-  --brand-600: #6366f1;
-  --brand-700: #4f46e5;
-  --accent: #22d3ee;
-  --accent-bg: rgba(34, 211, 238, 0.12);
-  --accent-border: rgba(34, 211, 238, 0.38);
+  --text-main: oklch(0.922 0.005 255);
+  --text-body: oklch(0.818 0.006 255);
+  --text-muted: oklch(0.655 0.008 255);
 
-  --emerald-bg: rgba(16, 185, 129, 0.14);
-  --emerald-border: rgba(16, 185, 129, 0.45);
-  --emerald-text: #6ee7b7;
-  --emerald-solid: #10b981;
+  --border: oklch(0.295 0.009 255);
+  --border-strong: oklch(0.365 0.011 255);
 
-  --rose-bg: rgba(225, 29, 72, 0.15);
-  --rose-border: rgba(244, 63, 94, 0.45);
-  --rose-text: #fda4af;
-  --rose-solid: #f43f5e;
+  --brand-50: oklch(0.275 0.030 255);
+  --brand-100: oklch(0.345 0.045 255);
+  --brand-500: oklch(0.735 0.085 250);
+  --brand-600: oklch(0.665 0.095 250);
+  --brand-700: oklch(0.605 0.095 250);
 
-  --amber-bg: rgba(245, 158, 11, 0.14);
-  --amber-border: rgba(245, 158, 11, 0.42);
-  --amber-text: #fcd34d;
-  --amber-solid: #f59e0b;
+  --accent: var(--brand-500);
+  --accent-bg: var(--brand-50);
+  --accent-border: var(--brand-100);
 
-  --violet-bg: rgba(139, 92, 246, 0.15);
-  --violet-border: rgba(167, 139, 250, 0.42);
-  --violet-text: #ddd6fe;
-  --violet-solid: #a78bfa;
+  --emerald-bg: oklch(0.245 0.028 155);
+  --emerald-border: oklch(0.365 0.055 155);
+  --emerald-text: oklch(0.775 0.085 155);
+  --emerald-solid: oklch(0.665 0.095 155);
 
-  --teal-bg: rgba(20, 184, 166, 0.14);
-  --teal-border: rgba(94, 234, 212, 0.42);
-  --teal-text: #99f6e4;
-  --teal-solid: #2dd4bf;
+  --rose-bg: oklch(0.250 0.032 18);
+  --rose-border: oklch(0.385 0.068 18);
+  --rose-text: oklch(0.795 0.105 18);
+  --rose-solid: oklch(0.665 0.130 18);
 
-  --sky-bg: rgba(2, 132, 199, 0.16);
-  --sky-border: rgba(125, 211, 252, 0.42);
-  --sky-text: #bae6fd;
-  --sky-solid: #38bdf8;
+  --amber-bg: oklch(0.252 0.026 75);
+  --amber-border: oklch(0.380 0.050 75);
+  --amber-text: oklch(0.805 0.075 78);
+  --amber-solid: oklch(0.720 0.085 75);
 
-  --grid-bg: #0b1120;
-  --grid-line: rgba(148, 163, 184, 0.14);
-  --sim-axis: #94a3b8;
-  --sim-grid: rgba(148, 163, 184, 0.16);
-  --sim-curve: #818cf8;
-  --sim-root: #34d399;
-  --sim-vertex: #fb7185;
-  --sim-intercept: #fbbf24;
+  --violet-bg: var(--bg-subtle);
+  --violet-border: var(--border);
+  --violet-text: var(--text-muted);
+  --violet-solid: var(--brand-500);
+
+  --teal-bg: var(--bg-subtle);
+  --teal-border: var(--border);
+  --teal-text: var(--text-muted);
+  --teal-solid: var(--brand-500);
+
+  --sky-bg: var(--brand-50);
+  --sky-border: var(--brand-100);
+  --sky-text: var(--brand-500);
+  --sky-solid: var(--brand-500);
+
+  --shadow-sm: 0 1px 2px oklch(0.05 0.005 255 / 0.25);
+  --shadow-md: 0 4px 12px oklch(0.05 0.005 255 / 0.32);
+  --shadow-lg: 0 14px 32px oklch(0.04 0.005 255 / 0.48);
+
+  --grid-bg: oklch(0.185 0.007 255);
+  --grid-line: oklch(0.70 0.01 255 / 0.09);
+  --sim-axis: oklch(0.68 0.008 255);
+  --sim-grid: oklch(0.65 0.008 255 / 0.12);
+  --sim-curve: oklch(0.74 0.09 250);
+  --sim-root: oklch(0.73 0.09 155);
+  --sim-vertex: oklch(0.75 0.12 18);
+  --sim-intercept: oklch(0.78 0.09 78);
 }
 
 /* Reset e Base */
@@ -138,16 +183,18 @@ html.dark {
 
 html {
   scroll-behavior: smooth;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--bg-page);
   color: var(--text-body);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 h1,
@@ -156,11 +203,14 @@ h3,
 h4 {
   color: var(--text-main);
   margin: 0;
-  line-height: 1.28;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 
 button,
@@ -172,6 +222,7 @@ input {
 button,
 select {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:disabled {
@@ -187,14 +238,19 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
+/* Alinhamento numérico estável (tabular-nums) */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 /* KaTeX refinement for Light & Dark readability */
 .katex {
-  font-size: 1.04em;
+  font-size: 1.03em;
   color: inherit;
 }
 
 .katex-display {
-  margin: 0.65em 0;
+  margin: 0.7em 0;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 6px 2px;
@@ -208,9 +264,23 @@ summary:focus-visible {
 }
 
 .math-fallback {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.92em;
   background: var(--bg-subtle);
   padding: 1px 5px;
   border-radius: 5px;
+}
+
+/* Acessibilidade: respeitar redução de movimento */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

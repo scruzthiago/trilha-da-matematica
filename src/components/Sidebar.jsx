@@ -273,23 +273,23 @@ export default function Sidebar({
         <div className="sidebar-footer">
           <button
             type="button"
-            className="btn btn-full btn-primary"
+            className="btn btn-secondary btn-full btn-sm"
             onClick={() => {
               onNavigate('simulado');
               onClose();
             }}
           >
-            <ClipboardCheck size={16} />
+            <ClipboardCheck size={15} />
             <span>Simulado Geral ({TOTAL_QUESTIONS})</span>
           </button>
 
           <button
             type="button"
-            className="btn btn-secondary btn-full btn-sm"
+            className="btn btn-ghost btn-full btn-sm"
             onClick={onToggleTheme}
             aria-label="Alternar tema Claro e Escuro"
           >
-            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
             <span>{theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}</span>
           </button>
         </div>
