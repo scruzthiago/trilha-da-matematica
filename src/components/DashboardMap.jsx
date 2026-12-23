@@ -1,5 +1,16 @@
 import React from 'react';
-import { ArrowRight, Atom, BookOpen, ClipboardCheck, RotateCcw, Sigma, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  Atom,
+  BookMarked,
+  BookOpen,
+  ClipboardCheck,
+  Layers,
+  PlusCircle,
+  RotateCcw,
+  Sigma,
+  Sparkles,
+} from 'lucide-react';
 import MathText from './MathText';
 
 const COLOR_TEXT_MAP = {
@@ -18,6 +29,9 @@ const COLOR_BG_MAP = {
   rose: 'var(--rose-bg)',
   amber: 'var(--amber-bg)',
   emerald: 'var(--emerald-bg)',
+  violet: 'var(--violet-bg)',
+  teal: 'var(--teal-bg)',
+  sky: 'var(--sky-bg)',
 };
 
 function SubjectIcon({ icon, size = 18 }) {
@@ -28,17 +42,32 @@ function SubjectIcon({ icon, size = 18 }) {
 
 /**
  * DashboardMap: Multi-Subject Hub Shelf (Matemática, Física, Teologia)
- * + active subject hero, KPI summary, and individual block progress bars.
+ * + optional Sub-Subjects Shelf (e.g., inside Teologia -> Teologia Sistemática)
+ * + active subject/sub-subject hero, KPI summary, and individual block progress bars.
  */
 export default function DashboardMap({
   metrics,
   activeSubjectId,
+  activeSubSubjectId,
   onSelectSubject,
+  onSelectSubSubject,
   onNavigate,
   onRequestResetAll,
 }) {
   const activeSubject =
     metrics.subjects.find((s) => s.id === activeSubjectId) || metrics.subjects[0];
+  const hasSubSubjects = Array.isArray(activeSubject.subSubjects) && activeSubject.subSubjects.length > 0;
+  const activeSubSubject = hasSubSubjects
+    ? activeSubject.subSubjects.find((sub) => sub.id === activeSubSubjectId) ||
+      activeSubject.subSubjects[0]
+    : null;
+
+  const focusScope = activeSubSubject || activeSubject;
+  const isTeologia = activeSubject.id === 'teologia';
+  const unitLabel = isTeologia ? 'Capítulos' : 'Aulas';
+  const unitLabelLower = isTeologia ? 'capítulos' : 'aulas';
+  const blockLabelSingular = isTeologia ? 'Parte' : 'Bloco';
+  const blockLabelPlural = isTeologia ? 'Partes' : 'Blocos';
 
   return (
     <div className="stack">
@@ -59,6 +88,8 @@ export default function DashboardMap({
         <div className="grid-3">
           {metrics.subjects.map((subj) => {
             const isActive = subj.id === activeSubject.id;
+            const subjHasSubs = subj.subSubjects && subj.subSubjects.length > 0;
+            const subjUnit = subj.id === 'teologia' ? 'cap.' : 'aulas';
             return (
               <button
                 key={subj.id}
@@ -66,7 +97,14 @@ export default function DashboardMap({
                 className={`subject-shelf-card ${isActive ? 'active' : ''}`}
                 onClick={() => onSelectSubject(subj.id)}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                  }}
+                >
                   <span
                     className="subject-icon-badge"
                     style={{
@@ -92,14 +130,16 @@ export default function DashboardMap({
                     {subj.name}
                   </div>
                   <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
-                    {subj.tagline}
+                    {subjHasSubs
+                      ? `${subj.subSubjects.length} ${subj.subSubjects.length === 1 ? 'matéria' : 'matérias'} • ${subj.tagline}`
+                      : subj.tagline}
                   </div>
                 </div>
 
                 <div className="block-card-stats" style={{ marginTop: '2px' }}>
                   <span>
                     {subj.totalLessons > 0
-                      ? `${subj.readCount}/${subj.totalLessons} aulas`
+                      ? `${subj.readCount}/${subj.totalLessons} ${subjUnit}`
                       : 'Aguardando 1º material'}
                   </span>
                   {subj.totalQuestions > 0 && <span>{subj.totalQuestions} Q</span>}
@@ -117,24 +157,114 @@ export default function DashboardMap({
         </div>
       </div>
 
-      {/* Hero da Matéria Selecionada */}
+      {/* Estante de Submatérias (quando a matéria mãe possui subdisciplinas, ex: Teologia) */}
+      {hasSubSubjects && (
+        <div className="stack-sm">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Layers size={16} style={{ color: 'var(--amber-text)' }} />
+            <span className="section-kicker" style={{ marginBottom: 0, color: 'var(--amber-text)' }}>
+              Matérias dentro de {activeSubject.name}
+            </span>
+          </div>
+
+          <div className="grid-2">
+            {activeSubject.subSubjects.map((sub) => {
+              const isSubActive = activeSubSubject?.id === sub.id;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  className={`subsubject-card ${isSubActive ? 'active' : ''}`}
+                  onClick={() => onSelectSubSubject(sub.id)}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                    }}
+                  >
+                    <span className="subsubject-badge">
+                      <BookMarked size={14} />
+                      <span>{sub.author ? `Base: ${sub.author}` : 'Disciplina'}</span>
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '12px',
+                        fontWeight: 800,
+                        color: COLOR_TEXT_MAP[sub.color] || 'var(--amber-text)',
+                      }}
+                    >
+                      {sub.percent}%
+                    </span>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '16.5px', fontWeight: 800, color: 'var(--text-main)' }}>
+                      {sub.name}
+                    </div>
+                    <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      {sub.tagline}
+                    </div>
+                  </div>
+
+                  <div className="block-card-stats">
+                    <span>
+                      {sub.readCount}/{sub.totalLessons} capítulos
+                    </span>
+                    <span>{sub.totalQuestions} questões complexas</span>
+                  </div>
+
+                  <div className="progress-track">
+                    <div
+                      className={`progress-fill ${sub.color || 'amber'}`}
+                      style={{ width: `${sub.percent}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+
+            <div className="subsubject-card future" aria-label="Espaço reservado para novas matérias de Teologia">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)' }}>
+                <PlusCircle size={16} />
+                <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Próximas Matérias de {activeSubject.name}
+                </span>
+              </div>
+              <div style={{ fontSize: '13.5px', color: 'var(--text-muted)', lineHeight: 1.55 }}>
+                A estrutura de <strong>{activeSubject.name}</strong> já está pronta para receber
+                outras disciplinas (como <em>Teologia Bíblica</em>, <em>Hermenêutica</em>,{' '}
+                <em>História da Igreja</em> ou <em>Apologética</em>) sem alterar seu progresso.
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hero da Matéria / Submatéria Selecionada */}
       <div className="hero">
         <span className="hero-badge">
-          Caderno de {activeSubject.name} • {activeSubject.blocks.length} Blocos •{' '}
-          {activeSubject.totalLessons} Aulas • {activeSubject.totalQuestions} Questões
+          {activeSubSubject
+            ? `${activeSubject.name} • ${activeSubSubject.name}`
+            : `Caderno de ${activeSubject.name}`}{' '}
+          • {focusScope.blocks.length}{' '}
+          {focusScope.blocks.length === 1 ? blockLabelSingular : blockLabelPlural} •{' '}
+          {focusScope.totalLessons} {unitLabel} • {focusScope.totalQuestions} Questões
         </span>
         <h2>
-          {activeSubject.name} — {activeSubject.tagline}
+          {focusScope.name} — {focusScope.tagline}
         </h2>
-        <p>{activeSubject.description}</p>
+        <p>{focusScope.description}</p>
         <div className="hero-actions">
-          {activeSubject.firstLessonId && (
+          {focusScope.firstLessonId && (
             <button
               type="button"
               className="btn btn-white"
-              onClick={() => onNavigate(activeSubject.firstLessonId)}
+              onClick={() => onNavigate(focusScope.firstLessonId)}
             >
-              <span>Começar {activeSubject.name}</span>
+              <span>Começar {focusScope.name}</span>
               <ArrowRight size={16} />
             </button>
           )}
@@ -149,26 +279,28 @@ export default function DashboardMap({
         </div>
       </div>
 
-      {/* KPIs da Matéria Ativa */}
+      {/* KPIs do Escopo Ativo */}
       <div className="grid-4">
         <div className="card">
-          <div className="kpi-label">Aulas ({activeSubject.shortName})</div>
+          <div className="kpi-label">
+            {unitLabel} ({focusScope.shortName || focusScope.name})
+          </div>
           <div className="kpi-value">
-            {activeSubject.readCount}
-            <span className="kpi-sub">/ {activeSubject.totalLessons}</span>
+            {focusScope.readCount}
+            <span className="kpi-sub">/ {focusScope.totalLessons}</span>
           </div>
         </div>
         <div className="card">
           <div className="kpi-label">Questões Feitas</div>
           <div className="kpi-value">
-            {activeSubject.answeredCount}
-            <span className="kpi-sub">/ {activeSubject.totalQuestions}</span>
+            {focusScope.answeredCount}
+            <span className="kpi-sub">/ {focusScope.totalQuestions}</span>
           </div>
         </div>
         <div className="card">
           <div className="kpi-label">Taxa de Acerto</div>
           <div className="kpi-value" style={{ color: 'var(--emerald-solid)' }}>
-            {activeSubject.accuracy}%
+            {focusScope.accuracy}%
           </div>
         </div>
         <div className="card">
@@ -179,8 +311,8 @@ export default function DashboardMap({
         </div>
       </div>
 
-      {/* Blocos da Matéria Ativa ou Estado Pronto para Novo Material */}
-      {activeSubject.blocks.length === 0 ? (
+      {/* Blocos/Partes da Matéria Ativa ou Estado Vazio */}
+      {focusScope.blocks.length === 0 ? (
         <div className="empty-subject-card">
           <span
             className="subject-icon-badge"
@@ -194,29 +326,32 @@ export default function DashboardMap({
             <Sparkles size={24} />
           </span>
           <h3 style={{ fontSize: '19px', fontWeight: 800 }}>
-            Caderno de {activeSubject.name} pronto para começar!
+            Caderno de {focusScope.name} pronto para começar!
           </h3>
           <p style={{ fontSize: '14.5px', maxWidth: '520px', color: 'var(--text-muted)' }}>
-            Toda a estrutura de blocos, aulas estruturadas, <strong>Teste de Intuição</strong>,
-            questões comentadas e <strong>rascunho para caneta (S Pen)</strong> já está preparada.
-            Assim que adicionarmos o seu primeiro material de {activeSubject.name}, os blocos
-            aparecerão automaticamente aqui!
+            Toda a estrutura de blocos, leitura organizada, resumos explicativos e questões
+            comentadas já está preparada.
           </p>
         </div>
       ) : (
         <div className="stack-sm">
           <h3 style={{ fontSize: '19px', fontWeight: 800 }}>
-            Mapa de Diagnóstico: {activeSubject.name} ({activeSubject.blocks.length}{' '}
-            {activeSubject.blocks.length === 1 ? 'Bloco' : 'Blocos'})
+            {isTeologia
+              ? `Estrutura de ${focusScope.name} (${focusScope.blocks.length} ${
+                  focusScope.blocks.length === 1 ? blockLabelSingular : blockLabelPlural
+                })`
+              : `Mapa de Diagnóstico: ${focusScope.name} (${focusScope.blocks.length} ${
+                  focusScope.blocks.length === 1 ? 'Bloco' : 'Blocos'
+                })`}
           </h3>
           <p style={{ fontSize: '14.5px' }}>
-            Clique em qualquer bloco abaixo para começar ou continuar seus estudos. Cada aula possui
-            gancho real, explicação clara com exemplos, Teste de Intuição e 2 questões com dica e
-            rascunho para caneta.
+            {isTeologia
+              ? 'Clique em qualquer parte abaixo para abrir os capítulos. Cada capítulo traz o texto na íntegra, um resumo explicativo didático e 3 perguntas complexas com dica e gabarito comentado.'
+              : 'Clique em qualquer bloco abaixo para começar ou continuar seus estudos. Cada aula possui gancho real, explicação clara com exemplos, Teste de Intuição e 2 questões com dica e rascunho para caneta.'}
           </p>
 
           <div className="grid-2" style={{ marginTop: '6px' }}>
-            {activeSubject.blocks.map((block) => (
+            {focusScope.blocks.map((block) => (
               <button
                 key={block.id}
                 type="button"
@@ -236,7 +371,7 @@ export default function DashboardMap({
 
                 <div className="block-card-stats">
                   <span>
-                    Aulas: {block.readCount}/{block.totalLessons}
+                    {unitLabel}: {block.readCount}/{block.totalLessons}
                   </span>
                   <span>
                     Questões: {block.answeredCount}/{block.totalQuestions}

@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, BrainCircuit, Check, ChevronDown, Compass } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  BrainCircuit,
+  Check,
+  ChevronDown,
+  ClipboardCheck,
+  Compass,
+  Sparkles,
+} from 'lucide-react';
 import MathText from './MathText';
 import QuizCard from './QuizCard';
+import BookChapterReader from './BookChapterReader';
 import QuadraticSim from './simulators/QuadraticSim';
 import UnitCircleSim from './simulators/UnitCircleSim';
 import DerivativeSim from './simulators/DerivativeSim';
@@ -664,6 +675,16 @@ export default function LessonView({
 }) {
   const questions = getQuestionsByTopic(lesson.id);
   const { prev, next } = getLessonNeighbors(lesson.id);
+  const hasTabs = Boolean(lesson.fullText);
+  const [activeTab, setActiveTab] = useState('full');
+
+  const answeredInLesson = questions.filter((q) => answers[q.id] !== undefined).length;
+  const isTeologia = lesson.subjectId === 'teologia';
+
+  const switchTab = (tab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const kickerStyle =
     lesson.kickerColor === 'amber'
@@ -682,6 +703,48 @@ export default function LessonView({
                   ? { color: 'var(--sky-text)' }
                   : undefined;
 
+  const renderQuizSection = () => (
+    <section className={hasTabs ? 'stack-sm' : 'practice-section'}>
+      <div>
+        <h3 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '4px' }}>
+          {isTeologia ? 'Perguntas Complexas de Verificação' : 'Pratique Agora'}
+        </h3>
+        <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '18px' }}>
+          {isTeologia ? (
+            <>
+              Resolva os cenários abaixo para testar se você realmente dominou os conceitos deste
+              capítulo. Se travar, use a <strong>dica do professor</strong> antes de marcar sua
+              resposta.
+            </>
+          ) : (
+            <>
+              Use o botão <strong>Abrir Rascunho</strong> para fazer suas contas com a caneta e
+              responda para ver a explicação passo a passo.
+            </>
+          )}
+        </p>
+      </div>
+      <div className="stack">
+        {questions.map((q, idx) => (
+          <QuizCard
+            key={q.id}
+            question={q}
+            indexLabel={`Questão ${idx + 1} de ${questions.length}`}
+            selectedIndex={answers[q.id]}
+            onAnswer={onAnswer}
+            onRetry={onRetry}
+            sketchDataUrl={sketches[q.id]}
+            onSaveSketch={onSaveSketch}
+            penOnlyMode={penOnlyMode}
+            onTogglePenOnly={onTogglePenOnly}
+            theme={theme}
+            onNotify={onNotify}
+          />
+        ))}
+      </div>
+    </section>
+  );
+
   return (
     <article className="stack">
       <div>
@@ -699,43 +762,102 @@ export default function LessonView({
         )}
       </div>
 
-      {lesson.sections.map((section, idx) => (
-        <SectionRenderer
-          key={`${lesson.id}-sec-${idx}`}
-          section={section}
-          bridgeDone={bridgeDone}
-          onToggleBridgeStep={onToggleBridgeStep}
-        />
-      ))}
-
-      {questions.length > 0 && (
-        <section className="practice-section">
-          <h3 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '4px' }}>
-            Pratique Agora
-          </h3>
-          <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '18px' }}>
-            Use o botão <strong>Abrir Rascunho</strong> para fazer suas contas com a caneta e
-            responda para ver a explicação passo a passo.
-          </p>
-          <div className="stack">
-            {questions.map((q, idx) => (
-              <QuizCard
-                key={q.id}
-                question={q}
-                indexLabel={`Questão ${idx + 1} de ${questions.length}`}
-                selectedIndex={answers[q.id]}
-                onAnswer={onAnswer}
-                onRetry={onRetry}
-                sketchDataUrl={sketches[q.id]}
-                onSaveSketch={onSaveSketch}
-                penOnlyMode={penOnlyMode}
-                onTogglePenOnly={onTogglePenOnly}
-                theme={theme}
-                onNotify={onNotify}
-              />
-            ))}
+      {hasTabs ? (
+        <>
+          <div className="lesson-tabs" role="tablist" aria-label="Seções do capítulo">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'full'}
+              className={`lesson-tab ${activeTab === 'full' ? 'active' : ''}`}
+              onClick={() => switchTab('full')}
+            >
+              <BookOpen size={16} />
+              <span>1. Capítulo na Íntegra</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'summary'}
+              className={`lesson-tab ${activeTab === 'summary' ? 'active' : ''}`}
+              onClick={() => switchTab('summary')}
+            >
+              <Sparkles size={16} />
+              <span>2. Resumo Explicativo</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'quiz'}
+              className={`lesson-tab ${activeTab === 'quiz' ? 'active' : ''}`}
+              onClick={() => switchTab('quiz')}
+            >
+              <ClipboardCheck size={16} />
+              <span>3. Perguntas</span>
+              <span className="lesson-tab-badge">
+                {answeredInLesson}/{questions.length}
+              </span>
+            </button>
           </div>
-        </section>
+
+          {activeTab === 'full' && (
+            <BookChapterReader
+              chapter={lesson.fullText}
+              onGoToSummary={() => switchTab('summary')}
+            />
+          )}
+
+          {activeTab === 'summary' && (
+            <div className="stack">
+              {lesson.sections.map((section, idx) => (
+                <SectionRenderer
+                  key={`${lesson.id}-sec-${idx}`}
+                  section={section}
+                  bridgeDone={bridgeDone}
+                  onToggleBridgeStep={onToggleBridgeStep}
+                />
+              ))}
+
+              {questions.length > 0 && (
+                <div className="chapter-cta-row">
+                  <div>
+                    <div style={{ fontWeight: 800, fontSize: '15px', color: 'var(--text-main)' }}>
+                      Pronto para testar se você realmente aprendeu?
+                    </div>
+                    <div style={{ fontSize: '13.5px', color: 'var(--text-muted)' }}>
+                      Encare as {questions.length} perguntas complexas deste capítulo para validar
+                      seu entendimento.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => switchTab('quiz')}
+                  >
+                    <ClipboardCheck size={15} />
+                    <span>Ir para as Perguntas ({questions.length})</span>
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'quiz' && questions.length > 0 && renderQuizSection()}
+        </>
+      ) : (
+        <>
+          {lesson.sections.map((section, idx) => (
+            <SectionRenderer
+              key={`${lesson.id}-sec-${idx}`}
+              section={section}
+              bridgeDone={bridgeDone}
+              onToggleBridgeStep={onToggleBridgeStep}
+            />
+          ))}
+
+          {questions.length > 0 && renderQuizSection()}
+        </>
       )}
 
       <div className="topic-footer">
@@ -745,7 +867,15 @@ export default function LessonView({
           onClick={() => onToggleRead(lesson.id)}
         >
           {isRead && <Check size={16} strokeWidth={3} />}
-          <span>{isRead ? 'Tópico concluído' : 'Marcar tópico como lido'}</span>
+          <span>
+            {isRead
+              ? isTeologia
+                ? 'Capítulo concluído'
+                : 'Tópico concluído'
+              : isTeologia
+                ? 'Marcar capítulo como concluído'
+                : 'Marcar tópico como lido'}
+          </span>
         </button>
 
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>

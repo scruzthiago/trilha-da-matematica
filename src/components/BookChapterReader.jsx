@@ -1,0 +1,221 @@
+import React, { useState } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronDown,
+  Clock,
+  FileText,
+  Music,
+  Quote,
+  Sparkles,
+} from 'lucide-react';
+
+const FONT_SIZES = [
+  { label: 'P', px: 15 },
+  { label: 'M', px: 16.5 },
+  { label: 'G', px: 18.5 },
+  { label: 'GG', px: 20.5 },
+];
+
+function SpecialSection({ block }) {
+  if (block.kind === 'references') {
+    return (
+      <details className="exp-card chapter-special-details">
+        <summary>
+          <span>{block.title}</span>
+          <span className="q-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <span>Abrir bibliografia ({block.items.length} linhas)</span>
+            <ChevronDown size={14} />
+          </span>
+        </summary>
+        <div className="exp-body" style={{ fontSize: '13.5px', lineHeight: 1.65 }}>
+          {block.items.map((item, idx) => (
+            <p key={idx} style={{ margin: 0 }}>
+              {item}
+            </p>
+          ))}
+        </div>
+      </details>
+    );
+  }
+
+  if (block.kind === 'memory') {
+    return (
+      <div className="chapter-special memory">
+        <div className="chapter-special-head">
+          <Quote size={16} />
+          <span>{block.title}</span>
+        </div>
+        <div className="stack-sm" style={{ gap: '8px' }}>
+          {block.items.map((item, idx) => (
+            <p key={idx}>{item}</p>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (block.kind === 'hymn') {
+    return (
+      <div className="chapter-special hymn">
+        <div className="chapter-special-head">
+          <Music size={16} />
+          <span>{block.title}</span>
+        </div>
+        <div className="stack-sm" style={{ gap: '8px' }}>
+          {block.items.map((item, idx) => (
+            <p key={idx}>{item}</p>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`chapter-special ${block.kind || ''}`}>
+      <div className="chapter-special-head">
+        <FileText size={16} />
+        <span>{block.title}</span>
+      </div>
+      <div className="stack-sm" style={{ gap: '10px' }}>
+        {block.items.map((item, idx) => (
+          <p key={idx}>{item}</p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * BookChapterReader: renders a full book chapter loaded automatically from livro_limpo.md
+ * with comfortable reading typography, font-size controls, and clean end-of-chapter blocks.
+ */
+export default function BookChapterReader({ chapter, onGoToSummary }) {
+  const [fontIdx, setFontIdx] = useState(1);
+
+  if (!chapter || !chapter.available) {
+    return (
+      <div className="card stack-sm">
+        <h3 className="lesson-card-title">Texto integral indisponível neste ambiente</h3>
+        <p className="lesson-card-body">
+          O arquivo <code>Teologia_Sistematica_Wayne_Grudem_ia/livro_limpo.md</code> não foi
+          encontrado durante o build. Verifique se a pasta do livro está presente no diretório do
+          projeto.
+        </p>
+        {onGoToSummary && (
+          <div>
+            <button type="button" className="btn btn-primary" onClick={onGoToSummary}>
+              <Sparkles size={15} />
+              <span>Ir para o Resumo Explicativo</span>
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const currentFont = FONT_SIZES[fontIdx];
+
+  return (
+    <div className="chapter-reader">
+      <div className="chapter-reader-bar">
+        <div className="chapter-reader-meta">
+          <span className="chapter-meta-chip">
+            <BookOpen size={14} />
+            <span>{chapter.sourceLabel}</span>
+          </span>
+          <span className="chapter-meta-chip subtle">
+            <Clock size={14} />
+            <span>
+              ~{chapter.readingMinutes} min • {chapter.wordCount.toLocaleString('pt-BR')} palavras
+            </span>
+          </span>
+        </div>
+
+        <div className="chapter-font-controls" role="group" aria-label="Tamanho da fonte">
+          <button
+            type="button"
+            className="chapter-font-btn"
+            onClick={() => setFontIdx((i) => Math.max(0, i - 1))}
+            disabled={fontIdx === 0}
+            title="Diminuir letra"
+          >
+            A-
+          </button>
+          <span className="chapter-font-label">{currentFont.label}</span>
+          <button
+            type="button"
+            className="chapter-font-btn"
+            onClick={() => setFontIdx((i) => Math.min(FONT_SIZES.length - 1, i + 1))}
+            disabled={fontIdx === FONT_SIZES.length - 1}
+            title="Aumentar letra"
+          >
+            A+
+          </button>
+        </div>
+      </div>
+
+      <div className="chapter-prose" style={{ fontSize: `${currentFont.px}px` }}>
+        {chapter.blocks.map((block, idx) => {
+          if (block.type === 'kicker') {
+            return (
+              <div key={idx} className="chapter-kicker">
+                {block.text}
+              </div>
+            );
+          }
+
+          if (block.type === 'heading') {
+            if (block.level <= 2) {
+              return (
+                <h3 key={idx} className="chapter-h2">
+                  {block.text}
+                </h3>
+              );
+            }
+            if (block.level === 3) {
+              return (
+                <h4 key={idx} className="chapter-h3">
+                  {block.text}
+                </h4>
+              );
+            }
+            return (
+              <h5 key={idx} className="chapter-h4">
+                {block.text}
+              </h5>
+            );
+          }
+
+          if (block.type === 'special') {
+            return <SpecialSection key={idx} block={block} />;
+          }
+
+          return (
+            <p key={idx} className="chapter-p">
+              {block.text}
+            </p>
+          );
+        })}
+      </div>
+
+      {onGoToSummary && (
+        <div className="chapter-cta-row">
+          <div>
+            <div style={{ fontWeight: 800, fontSize: '15px', color: 'var(--text-main)' }}>
+              Concluiu a leitura do capítulo na íntegra?
+            </div>
+            <div style={{ fontSize: '13.5px', color: 'var(--text-muted)' }}>
+              Avance para o resumo explicativo para consolidar os conceitos-chave com clareza.
+            </div>
+          </div>
+          <button type="button" className="btn btn-primary" onClick={onGoToSummary}>
+            <Sparkles size={15} />
+            <span>Ir para o Resumo Explicativo</span>
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

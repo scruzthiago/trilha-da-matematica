@@ -1628,3 +1628,372 @@ html.dark .toast {
   background: #f8fafc;
   color: #0f172a;
 }
+
+
+/* =====================================================================
+   SUBMATÉRIAS (EX: TEOLOGIA -> TEOLOGIA SISTEMÁTICA)
+   ===================================================================== */
+.subsubject-switcher {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.subsubject-switcher-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--amber-text);
+}
+
+.subsubject-pill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.subsubject-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.subsubject-pill:hover {
+  border-color: var(--amber-border);
+  background: var(--amber-bg);
+}
+
+.subsubject-pill.active {
+  border-color: var(--amber-solid);
+  background: var(--amber-bg);
+  color: var(--amber-text);
+}
+
+.subsubject-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.subsubject-card:not(.future):hover {
+  transform: translateY(-2px);
+  border-color: var(--amber-solid);
+  box-shadow: var(--shadow-md);
+}
+
+.subsubject-card.active {
+  border-color: var(--amber-solid);
+  box-shadow: 0 0 0 3px var(--amber-bg);
+}
+
+.subsubject-card.future {
+  border-style: dashed;
+  background: var(--bg-subtle);
+  justify-content: center;
+  box-shadow: none;
+}
+
+.subsubject-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber-text);
+  border: 1px solid var(--amber-border);
+}
+
+/* =====================================================================
+   ABAS DE AULA (ÍNTEGRA / RESUMO / PERGUNTAS) & LEITOR DE CAPÍTULO
+   ===================================================================== */
+.lesson-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 639px) {
+  .lesson-tabs {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lesson-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lesson-tab:hover {
+  color: var(--text-main);
+  background: var(--bg-hover);
+}
+
+.lesson-tab.active {
+  background: var(--bg-surface);
+  color: var(--brand-600);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+html.dark .lesson-tab.active {
+  color: var(--brand-500);
+}
+
+.lesson-tab-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+
+html.dark .lesson-tab-badge {
+  color: var(--brand-500);
+}
+
+.chapter-reader {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.chapter-reader-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 20px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.chapter-reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chapter-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amber-text);
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.chapter-meta-chip.subtle {
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border-color: var(--border);
+}
+
+.chapter-font-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.chapter-font-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 7px;
+  transition: background 0.14s ease;
+}
+
+.chapter-font-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.chapter-font-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+  padding: 0 6px;
+  min-width: 28px;
+  text-align: center;
+}
+
+.chapter-prose {
+  padding: 26px 22px 30px;
+  max-width: 74ch;
+  margin: 0 auto;
+  color: var(--text-body);
+  line-height: 1.85;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+@media (min-width: 640px) {
+  .chapter-prose {
+    padding: 34px 36px 38px;
+  }
+}
+
+.chapter-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--amber-text);
+  margin-top: 6px;
+}
+
+.chapter-h2 {
+  font-size: 1.32em;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-top: 8px;
+}
+
+.chapter-h3 {
+  font-size: 1.14em;
+  font-weight: 800;
+  color: var(--amber-text);
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.chapter-h4 {
+  font-size: 1.02em;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 6px 0 0;
+}
+
+.chapter-p {
+  margin: 0;
+  text-align: left;
+}
+
+.chapter-special {
+  margin-top: 10px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 0.94em;
+  line-height: 1.72;
+}
+
+.chapter-special.memory {
+  background: var(--amber-bg);
+  border-color: var(--amber-border);
+}
+
+.chapter-special.hymn {
+  background: var(--violet-bg);
+  border-color: var(--violet-border);
+  font-style: italic;
+}
+
+.chapter-special.application {
+  background: var(--emerald-bg);
+  border-color: var(--emerald-border);
+}
+
+.chapter-special-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-main);
+  margin-bottom: 10px;
+  font-style: normal;
+}
+
+.chapter-special.memory .chapter-special-head {
+  color: var(--amber-text);
+}
+
+.chapter-special.hymn .chapter-special-head {
+  color: var(--violet-text);
+}
+
+.chapter-special.application .chapter-special-head {
+  color: var(--emerald-text);
+}
+
+.chapter-special-details {
+  margin-top: 8px;
+}
+
+.chapter-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 22px;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+.stack > .chapter-cta-row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}

@@ -5,7 +5,9 @@ import {
   SUBJECTS,
   TOTAL_LESSONS,
   TOTAL_QUESTIONS,
+  getDefaultSubSubjectId,
   getLessonById,
+  getSubjectById,
 } from '../data';
 
 const STORAGE_KEY = 'caderno_matematica_state_v2';
@@ -77,6 +79,7 @@ function detectPreferredTheme() {
 
 const DEFAULT_PROGRESS = {
   activeSubjectId: 'matematica',
+  activeSubSubjectId: null,
   currentView: 'inicio',
   readTopics: [],
   bridgeDone: [],
@@ -86,16 +89,28 @@ const DEFAULT_PROGRESS = {
   theme: 'light',
 };
 
+function resolveValidSubSubjectId(subjectId, candidateSubId) {
+  const subject = getSubjectById(subjectId);
+  const subs = subject?.subSubjects || [];
+  if (subs.length === 0) return null;
+  if (candidateSubId && subs.some((s) => s.id === candidateSubId)) {
+    return candidateSubId;
+  }
+  return subs[0].id;
+}
+
 function loadInitialProgress(adapter) {
   const saved = adapter.get(STORAGE_KEY, null);
   if (saved && typeof saved === 'object') {
     const validSubject = SUBJECTS.some((s) => s.id === saved.activeSubjectId)
       ? saved.activeSubjectId
       : 'matematica';
+    const validSubSubject = resolveValidSubSubjectId(validSubject, saved.activeSubSubjectId);
     return {
       ...DEFAULT_PROGRESS,
       ...saved,
       activeSubjectId: validSubject,
+      activeSubSubjectId: validSubSubject,
       readTopics: Array.isArray(saved.readTopics) ? saved.readTopics : [],
       bridgeDone: Array.isArray(saved.bridgeDone) ? saved.bridgeDone : [],
       answers: saved.answers && typeof saved.answers === 'object' ? saved.answers : {},
@@ -108,7 +123,7 @@ function loadInitialProgress(adapter) {
 }
 
 /**
- * Centralized hook for learning progress, active subject, quiz answers,
+ * Centralized hook for learning progress, active subject & sub-subject, quiz answers,
  * theme, stylus mode, and sketches.
  */
 export function useProgress(adapter = localStorageAdapter) {
@@ -135,10 +150,15 @@ export function useProgress(adapter = localStorageAdapter) {
   const navigateTo = useCallback((viewId) => {
     setState((prev) => {
       const lesson = viewId !== 'inicio' && viewId !== 'simulado' ? getLessonById(viewId) : null;
+      const nextSubjectId = lesson ? lesson.subjectId : prev.activeSubjectId;
+      const nextSubSubjectId = lesson
+        ? lesson.subSubjectId || null
+        : resolveValidSubSubjectId(nextSubjectId, prev.activeSubSubjectId);
       return {
         ...prev,
         currentView: viewId,
-        activeSubjectId: lesson ? lesson.subjectId : prev.activeSubjectId,
+        activeSubjectId: nextSubjectId,
+        activeSubSubjectId: nextSubSubjectId,
       };
     });
   }, []);
@@ -147,6 +167,18 @@ export function useProgress(adapter = localStorageAdapter) {
     setState((prev) => ({
       ...prev,
       activeSubjectId: subjectId,
+      activeSubSubjectId:
+        prev.activeSubjectId === subjectId
+          ? resolveValidSubSubjectId(subjectId, prev.activeSubSubjectId)
+          : getDefaultSubSubjectId(subjectId),
+      currentView: 'inicio',
+    }));
+  }, []);
+
+  const selectSubSubject = useCallback((subSubjectId) => {
+    setState((prev) => ({
+      ...prev,
+      activeSubSubjectId: resolveValidSubSubjectId(prev.activeSubjectId, subSubjectId),
       currentView: 'inicio',
     }));
   }, []);
@@ -221,6 +253,7 @@ export function useProgress(adapter = localStorageAdapter) {
     setState((prev) => ({
       ...DEFAULT_PROGRESS,
       activeSubjectId: prev.activeSubjectId,
+      activeSubSubjectId: prev.activeSubSubjectId,
       theme: prev.theme,
       penOnlyMode: prev.penOnlyMode,
       currentView: 'inicio',
@@ -264,6 +297,8 @@ export function useProgress(adapter = localStorageAdapter) {
         id: block.id,
         subjectId: block.subjectId,
         subjectName: block.subjectName,
+        subSubjectId: block.subSubjectId || null,
+        subSubjectName: block.subSubjectName || null,
         name: block.name,
         title: block.title,
         subtitle: block.subtitle,
@@ -279,32 +314,43 @@ export function useProgress(adapter = localStorageAdapter) {
       };
     });
 
+    const aggregateBlocks = (list) => {
+      const totalL = list.reduce((acc, b) => acc + b.totalLessons, 0);
+      const readL = list.reduce((acc, b) => acc + b.readCount, 0);
+      const totalQ = list.reduce((acc, b) => acc + b.totalQuestions, 0);
+      const answeredQ = list.reduce((acc, b) => acc + b.answeredCount, 0);
+      const correctQ = list.reduce((acc, b) => acc + b.correctCount, 0);
+      const denom = totalL + totalQ;
+      const percent = denom > 0 ? Math.round(((readL + answeredQ) / denom) * 100) : 0;
+      const accPct = answeredQ > 0 ? Math.round((correctQ / answeredQ) * 100) : 0;
+      return {
+        totalLessons: totalL,
+        readCount: readL,
+        totalQuestions: totalQ,
+        answeredCount: answeredQ,
+        correctCount: correctQ,
+        accuracy: accPct,
+        percent,
+        firstLessonId: list[0]?.firstLessonId || null,
+      };
+    };
+
     const subjects = SUBJECTS.map((subject) => {
       const subjBlocks = blocks.filter((b) => b.subjectId === subject.id);
-      const totalSubjLessons = subjBlocks.reduce((acc, b) => acc + b.totalLessons, 0);
-      const readSubjLessons = subjBlocks.reduce((acc, b) => acc + b.readCount, 0);
-      const totalSubjQuestions = subjBlocks.reduce((acc, b) => acc + b.totalQuestions, 0);
-      const answeredSubjQuestions = subjBlocks.reduce((acc, b) => acc + b.answeredCount, 0);
-      const correctSubjQuestions = subjBlocks.reduce((acc, b) => acc + b.correctCount, 0);
-      const denom = totalSubjLessons + totalSubjQuestions;
-      const percent =
-        denom > 0 ? Math.round(((readSubjLessons + answeredSubjQuestions) / denom) * 100) : 0;
-      const subjAccuracy =
-        answeredSubjQuestions > 0
-          ? Math.round((correctSubjQuestions / answeredSubjQuestions) * 100)
-          : 0;
+      const subSubjects = (subject.subSubjects || []).map((sub) => {
+        const subBlocks = subjBlocks.filter((b) => b.subSubjectId === sub.id);
+        return {
+          ...sub,
+          blocks: subBlocks,
+          ...aggregateBlocks(subBlocks),
+        };
+      });
 
       return {
         ...subject,
         blocks: subjBlocks,
-        totalLessons: totalSubjLessons,
-        readCount: readSubjLessons,
-        totalQuestions: totalSubjQuestions,
-        answeredCount: answeredSubjQuestions,
-        correctCount: correctSubjQuestions,
-        accuracy: subjAccuracy,
-        percent,
-        firstLessonId: subjBlocks[0]?.firstLessonId || null,
+        subSubjects,
+        ...aggregateBlocks(subjBlocks),
       };
     });
 
@@ -327,6 +373,7 @@ export function useProgress(adapter = localStorageAdapter) {
     metrics,
     navigateTo,
     selectSubject,
+    selectSubSubject,
     toggleTheme,
     togglePenOnlyMode,
     toggleReadTopic,

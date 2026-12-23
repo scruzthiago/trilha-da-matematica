@@ -6,7 +6,7 @@ import { bloco5 } from './bloco5.js';
 import { bloco6 } from './bloco6.js';
 import { bloco7 } from './bloco7.js';
 import { bloco8 } from './bloco8.js';
-import { teologiaBlocks } from './teologia.js';
+import { teologiaSubSubjects } from './teologia.js';
 
 // Renomeia os rótulos de exibição dentro de cada matéria mantendo 100% dos IDs de aulas/questões intactos
 const fisicaBloco1 = {
@@ -41,7 +41,7 @@ const matBloco7 = {
   filterLabel: 'Matemática • Bloco 7 — Cálculo 1 (10)',
 };
 
-export const SUBJECTS = [
+const RAW_SUBJECTS = [
   {
     id: 'matematica',
     name: 'Matemática',
@@ -70,27 +70,61 @@ export const SUBJECTS = [
     shortName: 'Teologia',
     icon: 'book',
     color: 'amber',
-    tagline: 'Estudo Sistemático e Bíblico',
+    tagline: 'Área Mãe • Disciplinas Teológicas',
     description:
-      'Caderno dedicado ao estudo estruturado de Teologia com leitura clara, sínteses conceituais, contexto histórico e questões de fixação.',
-    blocks: teologiaBlocks,
+      'Caderno estruturado de Teologia organizado por disciplinas. Comece por Teologia Sistemática e expanda com novas matérias bíblicas e históricas.',
+    subSubjects: teologiaSubSubjects,
   },
 ];
 
-// Anexa subjectId e subjectName em cada bloco, aula e questão
-export const BLOCKS = SUBJECTS.flatMap((subject) =>
-  subject.blocks.map((block) => ({
-    ...block,
-    subjectId: subject.id,
-    subjectName: subject.name,
-  }))
-);
+// Normaliza SUBJECTS para que tanto matérias diretas quanto matérias mães (com subSubjects)
+// exponham sua lista completa de blocos sem quebrar compatibilidade.
+export const SUBJECTS = RAW_SUBJECTS.map((subject) => {
+  if (Array.isArray(subject.subSubjects) && subject.subSubjects.length > 0) {
+    const normalizedSubs = subject.subSubjects.map((sub) => ({
+      ...sub,
+      parentSubjectId: subject.id,
+      parentSubjectName: subject.name,
+      blocks: (sub.blocks || []).map((block) => ({
+        ...block,
+        subjectId: subject.id,
+        subjectName: subject.name,
+        subSubjectId: sub.id,
+        subSubjectName: sub.name,
+      })),
+    }));
+
+    return {
+      ...subject,
+      subSubjects: normalizedSubs,
+      blocks: normalizedSubs.flatMap((sub) => sub.blocks),
+    };
+  }
+
+  return {
+    ...subject,
+    subSubjects: [],
+    blocks: (subject.blocks || []).map((block) => ({
+      ...block,
+      subjectId: subject.id,
+      subjectName: subject.name,
+      subSubjectId: null,
+      subSubjectName: null,
+    })),
+  };
+});
+
+export const SUB_SUBJECTS = SUBJECTS.flatMap((s) => s.subSubjects || []);
+
+export const BLOCKS = SUBJECTS.flatMap((subject) => subject.blocks);
 
 export const ALL_LESSONS = BLOCKS.flatMap((block) =>
   block.lessons.map((lesson) => ({
     ...lesson,
     subjectId: block.subjectId,
     subjectName: block.subjectName,
+    subSubjectId: block.subSubjectId || null,
+    subSubjectName: block.subSubjectName || null,
     blockId: block.id,
     blockName: block.name,
     blockNavTitle: block.navTitle,
@@ -103,6 +137,8 @@ export const ALL_QUESTIONS = BLOCKS.flatMap((block) =>
     ...q,
     subjectId: block.subjectId,
     subjectName: block.subjectName,
+    subSubjectId: block.subSubjectId || null,
+    subSubjectName: block.subSubjectName || null,
     blockId: block.id,
   }))
 );
@@ -114,11 +150,27 @@ export function getSubjectById(subjectId) {
   return SUBJECTS.find((s) => s.id === subjectId) || SUBJECTS[0];
 }
 
-export function getBlocksBySubject(subjectId) {
+export function getSubSubjectById(subSubjectId) {
+  if (!subSubjectId) return null;
+  return SUB_SUBJECTS.find((sub) => sub.id === subSubjectId) || null;
+}
+
+export function getDefaultSubSubjectId(subjectId) {
+  const subject = getSubjectById(subjectId);
+  return subject?.subSubjects?.[0]?.id || null;
+}
+
+export function getBlocksBySubject(subjectId, subSubjectId = null) {
+  if (subSubjectId) {
+    return BLOCKS.filter((b) => b.subjectId === subjectId && b.subSubjectId === subSubjectId);
+  }
   return BLOCKS.filter((b) => b.subjectId === subjectId);
 }
 
-export function getLessonsBySubject(subjectId) {
+export function getLessonsBySubject(subjectId, subSubjectId = null) {
+  if (subSubjectId) {
+    return ALL_LESSONS.filter((l) => l.subjectId === subjectId && l.subSubjectId === subSubjectId);
+  }
   return ALL_LESSONS.filter((l) => l.subjectId === subjectId);
 }
 
@@ -129,12 +181,14 @@ export function getLessonById(lessonId) {
 export function getLessonNeighbors(lessonId) {
   const current = getLessonById(lessonId);
   if (!current) return { prev: null, next: null };
-  const subjectLessons = getLessonsBySubject(current.subjectId);
-  const index = subjectLessons.findIndex((l) => l.id === lessonId);
+  const scopeLessons = current.subSubjectId
+    ? getLessonsBySubject(current.subjectId, current.subSubjectId)
+    : getLessonsBySubject(current.subjectId);
+  const index = scopeLessons.findIndex((l) => l.id === lessonId);
   if (index === -1) return { prev: null, next: null };
   return {
-    prev: index > 0 ? subjectLessons[index - 1] : null,
-    next: index < subjectLessons.length - 1 ? subjectLessons[index + 1] : null,
+    prev: index > 0 ? scopeLessons[index - 1] : null,
+    next: index < scopeLessons.length - 1 ? scopeLessons[index + 1] : null,
   };
 }
 
@@ -142,9 +196,17 @@ export function getQuestionsByTopic(topicId) {
   return ALL_QUESTIONS.filter((q) => q.topicId === topicId);
 }
 
-export function getHeaderMeta(viewId, activeSubjectId) {
+export function getHeaderMeta(viewId, activeSubjectId, activeSubSubjectId = null) {
   const subject = getSubjectById(activeSubjectId);
+  const subSubject = activeSubSubjectId ? getSubSubjectById(activeSubSubjectId) : null;
+
   if (viewId === 'inicio') {
+    if (subSubject && subSubject.parentSubjectId === subject.id) {
+      return {
+        breadcrumb: `Hub de Estudos • ${subject.name} • ${subSubject.name}`,
+        title: subSubject.name,
+      };
+    }
     return {
       breadcrumb: `Hub de Estudos • ${subject.name}`,
       title: `Mapa de ${subject.name}`,
@@ -158,8 +220,11 @@ export function getHeaderMeta(viewId, activeSubjectId) {
   }
   const lesson = getLessonById(viewId);
   if (lesson) {
+    const chain = lesson.subSubjectName
+      ? `${lesson.subjectName} • ${lesson.subSubjectName} • ${lesson.blockNavTitle}`
+      : `${lesson.subjectName} • ${lesson.blockNavTitle}`;
     return {
-      breadcrumb: `${lesson.subjectName} • ${lesson.blockNavTitle}`,
+      breadcrumb: chain,
       title: lesson.title,
     };
   }

@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import {
   Atom,
+  BookMarked,
   BookOpen,
   Check,
   ChevronDown,
   ChevronRight,
   ClipboardCheck,
   Compass,
+  Layers,
   Moon,
   Sigma,
   Sun,
   X,
 } from 'lucide-react';
-import { SUBJECTS, TOTAL_QUESTIONS, getBlocksBySubject } from '../data';
+import { BLOCKS, SUBJECTS, TOTAL_QUESTIONS, getBlocksBySubject } from '../data';
 
 function SubjectIcon({ icon, size = 16 }) {
   if (icon === 'atom') return <Atom size={size} />;
@@ -21,17 +23,20 @@ function SubjectIcon({ icon, size = 16 }) {
 }
 
 /**
- * Sidebar: multi-subject switcher, collapsible block navigation for the active subject,
- * progress bar, theme toggle, Dashboard Map link, and Simulado Geral shortcut.
+ * Sidebar: multi-subject switcher, optional sub-subject switcher (e.g. Teologia -> Teologia Sistemática),
+ * collapsible block navigation, progress bar, theme toggle, Dashboard Map link, and Simulado Geral shortcut.
  */
 export default function Sidebar({
   open,
   onClose,
   activeSubjectId,
+  activeSubSubjectId,
   onSelectSubject,
+  onSelectSubSubject,
   currentView,
   readTopics,
   onNavigate,
+  subjectLabel,
   subjectPercent,
   subjectReadCount,
   subjectTotalLessons,
@@ -39,14 +44,19 @@ export default function Sidebar({
   onToggleTheme,
 }) {
   const activeSubject = SUBJECTS.find((s) => s.id === activeSubjectId) || SUBJECTS[0];
-  const activeBlocks = getBlocksBySubject(activeSubject.id);
+  const subSubjects = activeSubject.subSubjects || [];
+  const activeSubSubject =
+    subSubjects.find((sub) => sub.id === activeSubSubjectId) || subSubjects[0] || null;
+
+  const activeBlocks = getBlocksBySubject(
+    activeSubject.id,
+    activeSubSubject ? activeSubSubject.id : null
+  );
 
   const [expandedBlocks, setExpandedBlocks] = useState(() => {
     const initial = {};
-    SUBJECTS.forEach((s) => {
-      s.blocks.forEach((b) => {
-        initial[b.id] = true;
-      });
+    BLOCKS.forEach((b) => {
+      initial[b.id] = true;
     });
     return initial;
   });
@@ -63,6 +73,8 @@ export default function Sidebar({
   const toggleBlock = (blockId) => {
     setExpandedBlocks((prev) => ({ ...prev, [blockId]: !prev[blockId] }));
   };
+
+  const itemNoun = activeSubject.id === 'teologia' ? 'cap.' : 'aulas';
 
   return (
     <>
@@ -83,7 +95,11 @@ export default function Sidebar({
             </div>
             <div>
               <div className="brand-title">Caderno de Estudos</div>
-              <div className="brand-sub">{activeSubject.name} • Hub</div>
+              <div className="brand-sub">
+                {activeSubSubject
+                  ? `${activeSubject.name} • ${activeSubSubject.shortName || activeSubSubject.name}`
+                  : `${activeSubject.name} • Hub`}
+              </div>
             </div>
           </button>
 
@@ -97,7 +113,7 @@ export default function Sidebar({
           </button>
         </div>
 
-        {/* Seletor rápido de Matérias */}
+        {/* Seletor rápido de Matérias Mãe */}
         <div className="subject-switcher" role="tablist" aria-label="Escolher matéria">
           {SUBJECTS.map((subj) => {
             const isActive = subj.id === activeSubject.id;
@@ -120,10 +136,40 @@ export default function Sidebar({
           })}
         </div>
 
+        {/* Seletor de Submatérias (quando a matéria mãe possui subdisciplinas, ex: Teologia) */}
+        {subSubjects.length > 0 && (
+          <div className="subsubject-switcher" aria-label={`Disciplinas de ${activeSubject.name}`}>
+            <div className="subsubject-switcher-label">
+              <Layers size={12} />
+              <span>Matérias em {activeSubject.name}</span>
+            </div>
+            <div className="subsubject-pill-list">
+              {subSubjects.map((sub) => {
+                const isSubActive = activeSubSubject?.id === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    className={`subsubject-pill ${isSubActive ? 'active' : ''}`}
+                    onClick={() => {
+                      onSelectSubSubject(sub.id);
+                      onClose();
+                    }}
+                  >
+                    <BookMarked size={13} />
+                    <span>{sub.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="sidebar-progress">
           <div className="sidebar-progress-head">
             <span>
-              {activeSubject.name} ({subjectReadCount}/{subjectTotalLessons} aulas)
+              {subjectLabel || activeSubject.name} ({subjectReadCount}/{subjectTotalLessons}{' '}
+              {itemNoun})
             </span>
             <strong>{subjectPercent}%</strong>
           </div>
@@ -144,7 +190,11 @@ export default function Sidebar({
             >
               <span className="nav-item-left">
                 <Compass size={16} />
-                <span className="nav-label">Hub e Mapa de {activeSubject.name}</span>
+                <span className="nav-label">
+                  {activeSubSubject
+                    ? `Mapa de ${activeSubSubject.name}`
+                    : `Hub e Mapa de ${activeSubject.name}`}
+                </span>
               </span>
               <span className="nav-badge">Início</span>
             </button>
@@ -155,8 +205,9 @@ export default function Sidebar({
               className="card-subtle"
               style={{ margin: '8px 6px', fontSize: '12.5px', color: 'var(--text-muted)' }}
             >
-              Nenhuma aula adicionada ainda em <strong>{activeSubject.name}</strong>. Caderno pronto
-              para receber o primeiro material!
+              Nenhuma aula adicionada ainda em{' '}
+              <strong>{activeSubSubject ? activeSubSubject.name : activeSubject.name}</strong>.
+              Caderno pronto para receber o primeiro material!
             </div>
           ) : (
             activeBlocks.map((block) => {
@@ -204,7 +255,7 @@ export default function Sidebar({
                           >
                             <span className="nav-label">{lesson.navLabel}</span>
                             {isRead && (
-                              <span className="nav-check" title="Aula concluída">
+                              <span className="nav-check" title="Concluído">
                                 <Check size={15} strokeWidth={3} />
                               </span>
                             )}

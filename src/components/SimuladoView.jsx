@@ -1,11 +1,18 @@
 import React, { useMemo } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { ALL_LESSONS, ALL_QUESTIONS, BLOCKS, SUBJECTS, TOTAL_QUESTIONS } from '../data';
+import {
+  ALL_LESSONS,
+  ALL_QUESTIONS,
+  BLOCKS,
+  SUBJECTS,
+  SUB_SUBJECTS,
+  TOTAL_QUESTIONS,
+} from '../data';
 import QuizCard from './QuizCard';
 
 /**
  * SimuladoView: gathers all questions across all subjects with filtering by
- * Subject, Block, or Lesson and a button to reset/retry the exam.
+ * Subject, Sub-Subject, Block, or Lesson and a button to reset/retry the exam.
  */
 export default function SimuladoView({
   filter,
@@ -26,6 +33,9 @@ export default function SimuladoView({
       if (filter === 'all') return true;
       if (filter.startsWith('subject:')) {
         return q.subjectId === filter.slice('subject:'.length);
+      }
+      if (filter.startsWith('subsubject:')) {
+        return q.subSubjectId === filter.slice('subsubject:'.length);
       }
       if (filter.startsWith('block:')) {
         return q.blockId === filter.slice('block:'.length);
@@ -97,17 +107,29 @@ export default function SimuladoView({
                   );
                 })}
               </optgroup>
-              <optgroup label="Por Bloco">
+              {SUB_SUBJECTS.length > 0 && (
+                <optgroup label="Por Submatéria">
+                  {SUB_SUBJECTS.filter((sub) => sub.blocks.length > 0).map((sub) => {
+                    const count = ALL_QUESTIONS.filter((q) => q.subSubjectId === sub.id).length;
+                    return (
+                      <option key={sub.id} value={`subsubject:${sub.id}`}>
+                        {sub.parentSubjectName} • {sub.name} ({count} Q)
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              )}
+              <optgroup label="Por Bloco / Parte">
                 {BLOCKS.map((b) => (
                   <option key={b.id} value={`block:${b.id}`}>
                     {b.filterLabel}
                   </option>
                 ))}
               </optgroup>
-              <optgroup label="Por Aula">
+              <optgroup label="Por Aula / Capítulo">
                 {ALL_LESSONS.map((lesson) => (
                   <option key={lesson.id} value={lesson.id}>
-                    [{lesson.subjectName}] {lesson.navLabel}
+                    [{lesson.subSubjectName || lesson.subjectName}] {lesson.navLabel}
                   </option>
                 ))}
               </optgroup>

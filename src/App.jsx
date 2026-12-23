@@ -16,6 +16,7 @@ export default function App() {
     metrics,
     navigateTo,
     selectSubject,
+    selectSubSubject,
     toggleTheme,
     togglePenOnlyMode,
     toggleReadTopic,
@@ -63,6 +64,14 @@ export default function App() {
     [selectSubject]
   );
 
+  const handleSelectSubSubject = useCallback(
+    (subSubjectId) => {
+      selectSubSubject(subSubjectId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [selectSubSubject]
+  );
+
   const handleToggleReadTopic = useCallback(
     (topicId) => {
       const wasRead = state.readTopics.includes(topicId);
@@ -106,7 +115,11 @@ export default function App() {
     });
   }, [resetAll, showToast]);
 
-  const headerMeta = getHeaderMeta(state.currentView, state.activeSubjectId);
+  const headerMeta = getHeaderMeta(
+    state.currentView,
+    state.activeSubjectId,
+    state.activeSubSubjectId
+  );
   const currentLesson =
     state.currentView !== 'inicio' && state.currentView !== 'simulado'
       ? getLessonById(state.currentView)
@@ -114,6 +127,12 @@ export default function App() {
 
   const activeSubjectMetrics =
     metrics.subjects.find((s) => s.id === state.activeSubjectId) || metrics.subjects[0];
+  const activeSubSubjectMetrics =
+    activeSubjectMetrics.subSubjects?.find((sub) => sub.id === state.activeSubSubjectId) ||
+    activeSubjectMetrics.subSubjects?.[0] ||
+    null;
+
+  const displayedMetrics = activeSubSubjectMetrics || activeSubjectMetrics;
 
   return (
     <div className="app-shell">
@@ -121,13 +140,16 @@ export default function App() {
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         activeSubjectId={state.activeSubjectId}
+        activeSubSubjectId={state.activeSubSubjectId}
         onSelectSubject={handleSelectSubject}
+        onSelectSubSubject={handleSelectSubSubject}
         currentView={state.currentView}
         readTopics={state.readTopics}
         onNavigate={handleNavigate}
-        subjectPercent={activeSubjectMetrics.percent}
-        subjectReadCount={activeSubjectMetrics.readCount}
-        subjectTotalLessons={activeSubjectMetrics.totalLessons}
+        subjectLabel={displayedMetrics.name}
+        subjectPercent={displayedMetrics.percent}
+        subjectReadCount={displayedMetrics.readCount}
+        subjectTotalLessons={displayedMetrics.totalLessons}
         theme={state.theme}
         onToggleTheme={toggleTheme}
       />
@@ -152,8 +174,8 @@ export default function App() {
 
             <div className="topbar-right">
               <div className="progress-pill">
-                <span>{activeSubjectMetrics.shortName}:</span>
-                <strong>{activeSubjectMetrics.percent}%</strong>
+                <span>{displayedMetrics.shortName || displayedMetrics.name}:</span>
+                <strong>{displayedMetrics.percent}%</strong>
               </div>
               <button
                 type="button"
@@ -170,7 +192,7 @@ export default function App() {
           <div className="progress-track square">
             <div
               className="progress-fill"
-              style={{ width: `${activeSubjectMetrics.percent}%` }}
+              style={{ width: `${displayedMetrics.percent}%` }}
             />
           </div>
         </header>
@@ -193,6 +215,7 @@ export default function App() {
             />
           ) : currentLesson ? (
             <LessonView
+              key={currentLesson.id}
               lesson={currentLesson}
               isRead={state.readTopics.includes(currentLesson.id)}
               onToggleRead={handleToggleReadTopic}
@@ -213,7 +236,9 @@ export default function App() {
             <DashboardMap
               metrics={metrics}
               activeSubjectId={state.activeSubjectId}
+              activeSubSubjectId={state.activeSubSubjectId}
               onSelectSubject={handleSelectSubject}
+              onSelectSubSubject={handleSelectSubSubject}
               onNavigate={handleNavigate}
               onRequestResetAll={requestResetAll}
             />
